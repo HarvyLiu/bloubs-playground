@@ -1,21 +1,84 @@
-# Bloubs
+<div align="center">
 
-Bloubs are flat-color characters with two eyes, 24 shapes and 18 face settings. Toss them around the playground, paint individual characters, or export transparent PNGs in custom colors.
+# Bloubs Playground
 
-- [Playground](https://bloubs-playground.vercel.app/playground.html)
-- [Asset library](https://bloubs-playground.vercel.app/)
-- [GitHub Pages mirror](https://harvyliu.github.io/bloubs/)
-- [Release downloads](https://github.com/HarvyLiu/bloubs/releases)
+Toss little two-eyed characters around, give them a face, and take one home as a transparent PNG.
 
-Open `docs/index.html` or `docs/playground.html` in a browser for offline use. The catalog has 432 preset PNGs in `docs/png/`. Use **Colors** in the playground to recolor one character at a time. The catalog also exports custom colors at up to 2048 × 2048.
+**[Open the playground](https://bloubs-playground.vercel.app/playground.html)** · **[Browse all 24 shapes](https://bloubs-playground.vercel.app/)** · **[Download the collection](https://github.com/HarvyLiu/bloubs-playground/releases/latest)**
 
-## Install in Codex
+[![Twelve colorful Bloubs floating above the expression picker, including a winking Tilt and a starry-eyed Nova](screenshots/playground.png)](https://bloubs-playground.vercel.app/playground.html)
 
-From the root of a local clone, run:
+</div>
+
+## Give a Bloub some personality
+
+Try adding **Boo** from **Shapes**. Pick **Sleepy** under **Expressions**, then tap Boo. Switch to **Colors**, pick a shade of your own, and tap Boo again. Even ghosts look good in pink.
+
+| To do this | Try this |
+| --- | --- |
+| Make a Bloub hop | Tap it with **Shapes** selected. |
+| Send it flying | Drag and release. Switch from **Float** to **Bounce** to bring gravity into play. |
+| Shake up the whole group | Press **Space** or choose **Shake**. |
+| Paint a moving target | Choose **Pause** first. You can still drag, recolor, and change faces. |
+| Bring back spontaneous reactions | Pick **Expressions → Auto** and tap the character. |
+| Restore one character’s color | Pick **Colors → Original** and tap it. |
+
+## Make a sticker
+
+The [asset library](https://bloubs-playground.vercel.app/) previews the same expression across all 24 shapes. Choose a face, color, and size, then click a character to download it. PNGs have transparent backgrounds and come in **256, 512, 1024, or 2048 px** squares.
+
+[![The Bloubs asset library showing all 24 labeled shapes with the Wink expression and export controls](screenshots/catalog.png)](https://bloubs-playground.vercel.app/)
+
+For the whole set, grab the [assets ZIP](https://github.com/HarvyLiu/bloubs-playground/releases/latest/download/bloubs-assets.zip). It includes **432 ready-made PNGs** at 512 × 512, one for each shape and face setting in the original palette. Find them by name, like [Kit winking](docs/png/kit/wink.png) or [Boo feeling curious](docs/png/boo/curious.png).
+
+## Use Bloubs in a project
+
+<details>
+<summary><strong>Open the playground offline</strong></summary>
+
+Unzip the assets and open <code>assets/playground.html</code> or <code>assets/index.html</code> in your browser. In a repository clone, both pages live in <code>docs/</code>. Everything runs locally with HTML, CSS, and Canvas 2D.
+
+</details>
+
+<details>
+<summary><strong>Draw a Bloub on a web page</strong></summary>
+
+Save [bloubs.js](docs/bloubs.js) beside your HTML file. This draws a pink Boo looking to the right.
+
+```html
+<canvas id="mascot" width="256" height="256" aria-label="A curious pink ghost"></canvas>
+<script src="./bloubs.js"></script>
+<script>
+  const canvas = document.querySelector('#mascot');
+  Bloubs.draw(canvas.getContext('2d'), {
+    shape: 'Boo',
+    mood: 'Curious',
+    color: '#ffb5df',
+    lookX: 12
+  });
+</script>
+```
+
+Use `Bloubs.shapes` and `Bloubs.moods` for the full lists of names. See the [catalog source](docs/index.html) for animated previews and transparent exports.
+
+</details>
+
+<details>
+<summary><strong>Install the Codex plugin or standalone skill</strong></summary>
+
+The plugin includes the Bloubs skill. From the root of a local clone, run these commands.
 
 ```sh
 codex plugin marketplace add .
 codex plugin add bloubs@bloubs-local
 ```
 
-The plugin includes the Bloubs skill. For a standalone install, copy the whole `bloubs/skills/bloubs` directory into your Codex skills directory. Open a new Codex session and try `$bloubs` with a request for a mascot or sticker.
+For the standalone skill, unzip the [skill download](https://github.com/HarvyLiu/bloubs-playground/releases/latest/download/bloubs-skill.zip) and copy the enclosed `bloubs` folder into `~/.codex/skills/`.
+
+Open a new Codex session and try this prompt.
+
+> $bloubs Add a mint-green Kit to my loading screen. Give it sleepy eyes while it waits and a wink when the page is ready.
+
+[Skill guide](bloubs/skills/bloubs/SKILL.md) · [Plugin ZIP](https://github.com/HarvyLiu/bloubs-playground/releases/latest/download/bloubs-plugin.zip)
+
+</details>
