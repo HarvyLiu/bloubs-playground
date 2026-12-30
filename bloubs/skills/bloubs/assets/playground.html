@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <meta name="description" content="A tiny playground for springy, curious blobs.">
+  <title>Blob Playground</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #000; color: white; font: 15px/1.4 "Segoe UI", system-ui, sans-serif; }
+    main { min-height: 100svh; height: 100dvh; display: grid; grid-template-rows: auto minmax(270px,1fr) auto; }
+    header, footer, .tools, .mode, .shapes { display: flex; align-items: center; }
+    header { padding: 24px 3vw 0; justify-content: space-between; gap: 12px; }
+    h1 { font-size: clamp(22px, 2.3vw, 34px); letter-spacing: -.055em; font-weight: 550; margin: 0; }
+    .tools { gap: 8px; }
+    button { font: inherit; font-size: 14px; color: white; background: #171717; border: 1px solid #303030; border-radius: 50px; padding: 0 17px; height: 44px; cursor: pointer; transition: transform .2s, background .2s; }
+    button:hover { background: #292929; }
+    button:active { transform: scale(.94); }
+    button:disabled, .shape[aria-disabled=true] { opacity: .5; }
+    :focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    .mode { background: #171717; border-radius: 50px; padding: 4px; }
+    .mode button { height: 36px; border: 0; color: #aaa; }
+    .mode [aria-pressed=true] { background: white; color: #111; }
+    .stage { position: relative; overflow: hidden; }
+    #scene { position: absolute; width: 100%; height: 100%; touch-action: none; outline-offset: -3px; }
+    #scene.grabbable { cursor: grab; }
+    #scene.grabbing { cursor: grabbing; }
+    footer { flex-direction: column; padding: 12px 12px max(20px, env(safe-area-inset-bottom)); gap: 14px; }
+    .shapes { padding: 6px 12px; background: #141414; border: 1px solid #303030; border-radius: 42px; }
+    .shape { border: 0; background: transparent; padding: 0; height: auto; border-radius: 50%; }
+    .shape canvas { display: block; width: clamp(40px, 9.5vw, 66px); height: auto; }
+    .shape:hover, .shape:focus-visible { transform: translateY(-7px) scale(1.14); }
+    .shape:active { transform: scale(.9); }
+    .shapes[hidden] { display: none; }
+    #moods button { padding: 0; width: clamp(40px, 10vw, 66px); height: 56px; border: 0; background: transparent; color: #aaa; font-size: 11px; }
+    #moods canvas { display: block; margin: auto; width: 36px; height: 32px; }
+    #moods button[aria-pressed=true], #moods button:hover { background: #383838; color: white; border-radius: 16px; }
+    #colors:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: fit-content; max-width: 100%; padding: 12px; }
+    #colors button { height: 34px; padding: 0 10px; }
+    #colors .swatch { width: 34px; padding: 0; border: none; border-radius: 50%; }
+    #colors [aria-pressed=true] { outline: 2px solid white; outline-offset: 2px; }
+    #colors input { cursor: pointer; width: 34px; height: 34px; padding: 3px; background: #222; border: 1px solid #777; border-radius: 10px; }
+    @media(max-width: 650px) {
+      #colors:not([hidden]) { width: 242px; }
+      #colors button:not(.swatch) { flex: 1; }
+    }
+    .picker { display: flex; gap: 4px; }
+    .picker button { height: 32px; border: none; color: #aaa; background: transparent; }
+    .picker [aria-pressed=true] { color: white; background: #262626; }
+    .shapes:not([hidden]) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); width: min(744px, 100%); border-radius: 28px; }
+    .shape canvas, #moods button { width: 100%; }
+    @media(max-width: 620px) {
+      #shapes:not([hidden]) { grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 480px; }
+    }
+    @media(max-width: 390px) {
+      #shapes:not([hidden]) { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 300px; }
+    }
+    #moods:not([hidden]) { grid-template-columns: repeat(18, 1fr); width: min(1082px, 100%); }
+    @media(max-width: 1050px) {
+      #moods:not([hidden]) { grid-template-columns: repeat(9, 1fr); max-width: 560px; }
+    }
+    @media(max-width: 535px) {
+      #moods:not([hidden]) { grid-template-columns: repeat(6, 1fr); border-radius: 24px; }
+      #moods button { font-size: clamp(10px, 2.6vw, 11px); }
+      #moods + div { text-align: center; }
+    }
+    #keys, #count { font-size: 13px; color: #aaa; }
+    #count { margin-left: 12px; white-space: nowrap; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media(max-width: 730px) {
+      header { flex-direction: column; padding-top: 15px; }
+      .tools { gap: 5px; }
+      button { padding: 0 2.2vw; font-size: 13px; }
+      .shapes { padding: 5px; }
+      .shape canvas { max-width: 56px; margin: auto; }
+      #keys, #count { font-size: 12px; }
+      #count { margin-left: 5px; }
+    }
+    @media(prefers-reduced-motion:reduce) { button { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Blob playground</h1>
+      <div class="tools">
+        <div class="mode" role="group" aria-label="Gravity">
+          <button data-mode="float" aria-pressed="true">Float</button>
+          <button data-mode="bounce" aria-pressed="false">Bounce</button>
+        </div>
+        <button id="shake" title="Shake (Space)">Shake</button>
+        <button id="pause" aria-pressed="false"><span id="motion-label">Pause</span></button>
+        <button id="reset">Reset</button>
+      </div>
+    </header>
+    <div class="stage" id="stage">
+      <canvas id="scene" tabindex="0" aria-label="Blob play area" aria-describedby="keys"></canvas>
+    </div>
+    <footer>
+      <div class="picker" role="group" aria-label="Play tools">
+        <button id="add" aria-pressed="true">Shapes</button>
+        <button id="paint" aria-pressed="false">Expressions</button>
+        <button id="paint-color" aria-pressed="false">Colors</button>
+      </div>
+      <div id="shapes" class="shapes" role="group" aria-label="Add a blob"></div>
+      <div id="moods" class="shapes" hidden role="group" aria-label="Choose an expression"></div>
+      <div id="colors" class="shapes" hidden role="group" aria-label="Choose a body color">
+        <input type="color" id="custom" aria-label="Edit custom color" value="#ffb5df">
+        <button id="use-custom" aria-pressed="false">Custom</button>
+        <button id="original" aria-pressed="false">Original</button>
+      </div>
+      <div><span id="keys">Tap to hop, drag to throw, pick a shape to add.</span><span id="count">8 blobs</span></div>
+    </footer>
+    <span class="sr-only" id="announcement" role="status"></span>
+  </main>
+  <script>
+    'use strict';
+
+    function roundedBox(width, height, radius) {
+      const body = new Path2D();
+      body.roundRect(-width / 2, -height / 2, width, height, radius);
+      return body;
+    }
+
+    function softPolygon(points, inset) {
+      const path = new Path2D();
+      points.forEach(([x, y], i) => {
+        const previous = points[(i + points.length - 1) % points.length];
+        const next = points[(i + 1) % points.length];
+        const startX = x + (previous[0] - x) * inset;
+        const startY = y + (previous[1] - y) * inset;
+        if (i === 0) path.moveTo(startX, startY);
+        else path.lineTo(startX, startY);
+        path.quadraticCurveTo(x, y, x + (next[0] - x) * inset, y + (next[1] - y) * inset);
+      });
+      path.closePath();
+      return path;
+    }
+
+    function radialShape(tips, inner, outer, inset) {
+      const points = Array.from({length: tips * 2}, (_, i) => {
+        const angle = i * Math.PI / tips;
+        const radius = i % 2 ? inner : outer;
+        return [Math.sin(angle) * radius, -Math.cos(angle) * radius];
+      });
+      return softPolygon(points, inset);
+    }
+
+    // Face position, separation and rotation are shared by both eyes.
+    const variants = [
+      { name: 'Orbit', color: '#995aff', face: [21, -26, 44, -.38], body: roundedBox(178, 178, 89) },
+      { name: 'Loaf', color: '#00cd83', face: [-8, -14, 49, 0], body: roundedBox(198, 134, 67) },
+      { name: 'Tilt', color: '#ff781c', face: [-12, 4, 46, 0], body: roundedBox(158, 158, 38) },
+      { name: 'Wedge', color: '#ff419b', face: [0, 24, 40, 0],
+        body: new Path2D('M-25-68Q0-111 25-68L87 39Q109 77 63 77H-63Q-109 77-87 39Z') },
+      { name: 'Dip', color: '#168dff', face: [11, 12, 44, -.12],
+        body: new Path2D('M-78 14C-78-19-40-64-15-87Q0-101 15-87C40-64 78-19 78 14A78 78 0 0 1-78 14Z') },
+      { name: 'Lump', color: '#ffb00d', face: [-13, 4, 43, .16],
+        body: new Path2D('M-42 72C-102 72-116-10-63-31Q-55-34-51-43C-32-88 32-88 51-43Q55-34 63-31C116-10 102 72 42 72Z') },
+      { name: 'Comet', color: '#ff394d', face: [8, 6, 46, -.1],
+        body: new Path2D('M-81 50V0A81 81 0 0 1 81 0V50Q81 78 53 78H-53Q-81 78-81 50Z') },
+      { name: 'Twin', color: '#21c2c0', face: [0, 0, 44, 0],
+        body: new Path2D('M0-69A53 53 0 0 1 69 0A53 53 0 0 1 0 69A53 53 0 0 1-69 0A53 53 0 0 1 0-69Z') },
+      { name: 'Nova', color: '#ffe334', face: [0, 4, 40, .1], body: radialShape(5, 60, 113, .36) },
+      { name: 'Bloom', color: '#ff67d8', face: [0, 0, 44, -.1], body: radialShape(8, 68, 109, .5) },
+      { name: 'Hex', color: '#a4ed24', face: [10, -6, 44, .08], body: radialShape(3, 95, 95, .22) },
+      { name: 'Gem', color: '#50dcff', face: [0, -4, 41, 0], body: radialShape(2, 109, 109, .25) },
+      { name: 'Love', color: '#ff235f', face: [0, -9, 45, -.12],
+        body: new Path2D('M-13 77C-45 53-94 9-94-29C-94-76-45-97-10-67Q0-58 10-67C45-97 94-76 94-29C94 9 45 53 13 77Q0 87-13 77Z') },
+      { name: 'Bolt', color: '#735aff', face: [0, 0, 39, 0],
+        body: softPolygon([[-40,-94],[40,-94],[40,-40],[94,-40],[94,40],[40,40],[40,94],[-40,94],[-40,40],[-94,40],[-94,-40],[-40,-40]], .29) },
+      { name: 'Bun', color: '#ff9962', face: [0, 20, 44, .06],
+        body: new Path2D('M-68-15Q-63-22-66-32C-87-109-31-121-16-57Q-14-48-6-48H6Q14-48 16-57C31-121 87-109 66-32Q63-22 68-15C105 37 66 86 0 86S-105 37-68-15Z') },
+      { name: 'Fin', color: '#12e8b5', face: [-16, 0, 42, -.08],
+        body: new Path2D('M43-38C-6-93-99-63-99 0S-6 93 43 38Q51 29 60 37L76 51Q97 69 97 39V-39Q97-69 76-51L60-37Q51-29 43-38Z') },
+      { name: 'Kit', color: '#ff8645', face: [-6, 10, 45, -.08],
+        body: new Path2D('M-84 10L-78-65Q-76-90-56-76L-30-57Q-24-52-16-54Q0-57 16-54Q24-52 30-57L56-76Q76-90 78-65L84 10C88 62 43 79 0 79S-88 62-84 10Z') },
+      { name: 'Boo', color: '#e6e5ff', face: [9, -15, 43, .1],
+        body: new Path2D('M-78 64V-9A78 78 0 0 1 78-9V64Q78 96 51 76Q38 65 25 76Q0 98-25 76Q-38 65-51 76Q-78 96-78 64Z') },
+      { name: 'Flutter', color: '#bf78ff', face: [0, -2, 40, 0],
+        body: new Path2D('M-15-51C-80-114-125-46-81 1C-118 45-65 105-16 60Q0 45 16 60C65 105 118 45 81 1C125-46 80-114 15-51Q0-36-15-51Z') },
+      { name: 'Royal', color: '#ffca14', face: [0, 17, 44, 0],
+        body: softPolygon([[-68,74],[-99,-81],[-40,-32],[0,-100],[40,-32],[99,-81],[68,74]], .25) },
+      { name: 'Pip', color: '#ff425d', face: [-9, 12, 45, .1],
+        body: new Path2D('M-10-51C-115-88-96 85-25 85Q0 79 25 85C96 85 115-88 10-51Q0-48-10-51ZM0-59Q1-100 50-98Q49-61 0-59Z') },
+      { name: 'Saucer', color: '#46dbff', face: [0, -7, 44, 0],
+        body: new Path2D('M-70-15C-56-90 56-90 70-15Q71-9 80-6C114 6 112 26 76 35Q65 38 58 47C37 75-37 75-58 47Q-65 38-76 35C-112 26-114 6-80-6Q-71-9-70-15Z') },
+      { name: 'Toast', color: '#ffad74', face: [6, 0, 43, -.12],
+        body: new Path2D('M-69 57V-6Q-69-14-78-20C-112-46-79-83 0-83S112-46 78-20Q69-14 69-6V57Q69 80 46 80H-46Q-69 80-69 57Z') },
+      { name: 'Flicker', color: '#ff5423', face: [0, 23, 41, .07],
+        body: new Path2D('M0 88C-64 88-98 27-64-36Q-57-48-50-34Q-34-3-24-42Q-16-77 8-94Q20-103 21-86C24-40 78-30 78 13C78 55 45 88 0 88Z') }
+    ];
+
+    const stage = document.querySelector('#stage');
+    const canvas = document.querySelector('#scene');
+    const context = canvas.getContext('2d');
+    const pause = document.querySelector('#pause');
+    const shakeButton = document.querySelector('#shake');
+    const shapeList = document.querySelector('#shapes');
+    const moodList = document.querySelector('#moods');
+    const hint = document.querySelector('#keys');
+    const playHint = hint.textContent;
+    let brush = 'Happy';
+    const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+    const limit = 24;
+    const pointer = { x: 0, y: 0, active: false };
+    const initial = [
+      [0, .17, .36, 1.17, -.16], [1, .42, .19, .9, .18], [2, .76, .26, .81, -.24],
+      [3, .32, .73, .94, -.13], [4, .58, .58, 1.2, .13], [5, .84, .72, 1, .22],
+      [6, .09, .79, .53, .21], [7, .94, .4, .55, -.22]
+    ];
+    let blobs = [];
+    let width = 0;
+    let height = 0;
+    let density = 1;
+    let frame = 0;
+    let lastTime = 0;
+    let elapsed = 0;
+    let mode = 'float';
+    let paused = motionPreference.matches;
+    let motionChosen = false;
+    let drag = null;
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function react(blob, mood, seconds) {
+      blob.reaction = mood;
+      blob.until = elapsed + seconds;
+    }
+
+    function expression(blob) {
+      if (blob.mood && blob.mood !== 'Auto') return blob.mood;
+      if (drag?.blob === blob && !paused) return 'Wow';
+      if (elapsed < blob.until) return blob.reaction;
+      return 'Auto';
+    }
+
+    // Angles mirror across the face. Special expressions share the same eye anchors.
+    const poses = {
+      Auto:    { width: 23.5, height: 48 },
+      Happy:   { width: 23, height: 32, angle: .24, lift: 5 },
+      Wink:    { width: 23.5, height: 48 },
+      Wow:     { width: 32, height: 37, lift: 4 },
+      Curious: { width: 27, height: 44, right: { width: 29, height: 16, lift: 8, angle: .15 } },
+      Sleepy:  { width: 29, height: 15, lift: -7 },
+      Grumpy:  { width: 22, height: 39, angle: .54 },
+      Sad:     { width: 21, height: 38, angle: -.42, lift: -7 },
+      Love:    { inset: -2 },
+      Starry:  { inset: -2 },
+      Shy:     { width: 17, height: 29, lift: -9, inset: 4, angle: -.12 },
+      Eager:   { width: 24, height: 51, lift: 7, angle: .14 },
+      Dizzy:   { inset: -2 },
+      Laugh:   { lift: 3 },
+      Focused: { width: 31, height: 21, angle: -.24 },
+      Sly:     { width: 30, height: 20, lift: 6, right: { height: 28, angle: -.16, lift: -3 } },
+      Shocked: { inset: -2, lift: 5 },
+      Dreamy:  { lift: 3 }
+    };
+    const moods = Object.keys(poses);
+    const heart = new Path2D('M0 19C-5 15-20 5-20-6C-20-19-6-22 0-12C6-22 20-19 20-6C20 5 5 15 0 19Z');
+    const star = radialShape(5, 13, 23, .2);
+    const spiral = new Path2D();
+    for (let i = 0; i <= 64; i++) {
+      const angle = i * .135;
+      const radius = 1 + i * .24;
+      spiral.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+    }
+
+    function drawEye(ctx, mood, side, time = 0, blend = 1) {
+      const pair = poses[mood];
+      const eye = side > 0 && pair.right ? pair.right : pair;
+      const width = eye.width ?? pair.width ?? poses.Auto.width;
+      const height = eye.height ?? pair.height ?? poses.Auto.height;
+      const lift = eye.lift ?? pair.lift ?? 0;
+      const angle = eye.angle ?? pair.angle ?? 0;
+      const stretch = mood === 'Eager' ? Math.sin(time * 6) * 3 : 0;
+      ctx.translate(-side * (pair.inset ?? 0) * blend, -lift * blend);
+      ctx.rotate(side * angle * blend);
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (mood === 'Love' || mood === 'Starry') {
+        const pulse = .96 + .07 * Math.cos(time * 7);
+        ctx.scale(pulse, pulse);
+        if (mood === 'Starry') ctx.rotate(time * 1.6 * side);
+        ctx.fill(mood === 'Love' ? heart : star);
+        return;
+      }
+      if (mood === 'Dizzy') {
+        ctx.rotate(time * 4 * side);
+        ctx.lineWidth = 8.5;
+        ctx.stroke(spiral);
+        return;
+      }
+      if (mood === 'Shocked') {
+        ctx.arc(0, 0, 14, 0, 2 * Math.PI);
+        ctx.lineWidth = 10;
+        ctx.stroke();
+        return;
+      }
+      if (mood === 'Laugh') {
+        ctx.lineWidth = 15;
+        ctx.moveTo(side * 10, -13);
+        ctx.lineTo(-side * 10, 0);
+        ctx.lineTo(side * 10, 13);
+        ctx.stroke();
+        return;
+      }
+      if (mood === 'Happy' || mood === 'Dreamy' || (mood === 'Wink' && side > 0)) {
+        const direction = mood === 'Dreamy' ? -1 : 1;
+        ctx.lineWidth = 15;
+        ctx.moveTo(-12, 6 * direction);
+        ctx.quadraticCurveTo(0, -19 * direction, 12, 6 * direction);
+        ctx.stroke();
+        return;
+      }
+      const w = poses.Auto.width + (width - poses.Auto.width) * blend;
+      const h = poses.Auto.height + (height + stretch - poses.Auto.height) * blend;
+      ctx.beginPath();
+      const corners = mood === 'Focused' || mood === 'Sly' ? [5, 5, 15, 15] : Math.min(w, h) / 2;
+      ctx.roundRect(-w / 2, -h / 2, w, h, corners);
+      ctx.fill();
+    }
+
+    function drawBlob(ctx, blob, blink = 1) {
+      const { variant, x, y, radius, tilt, squash } = blob;
+      const r = radius / 100;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      ctx.scale(r * (1 + squash), r * (1 - squash));
+      ctx.fillStyle = blob.color ?? variant.color;
+      ctx.fill(variant.body);
+      ctx.clip(variant.body);
+      const { lookX = 0, lookY = 0 } = blob;
+      const [cx, cy, spacing, rotation] = variant.face;
+      const mood = expression(blob);
+      const time = elapsed + (blob.phase ?? 0);
+      if (blob.lastMood !== mood) {
+        blob.lastMood = mood;
+        blob.changedAt = elapsed;
+      }
+      const remaining = blob.mood === 'Auto' && elapsed < blob.until ? blob.until - elapsed : 1;
+      const blend = paused || mood === 'Auto' ? 1 : 1 - Math.pow(1 - clamp(Math.min(elapsed - blob.changedAt, remaining) / .16, 0, 1), 3);
+      const giggle = mood === 'Laugh' ? Math.sin(time * 22) * 4 : 0;
+      const sway = mood === 'Dreamy' ? Math.sin(time * 2) * .15 : 0;
+      // Project both anchors and their local tangent planes onto a rounded face.
+      const yaw = (cx + lookX) / 93;
+      const pitch = (cy + lookY * .85 + giggle) / 93;
+      const roll = rotation + sway;
+      const sinYaw = Math.sin(yaw), cosYaw = Math.cos(yaw);
+      const sinPitch = Math.sin(pitch), cosPitch = Math.cos(pitch);
+      const lateral = Math.cos(roll) * spacing / 2;
+      const vertical = Math.sin(roll) * spacing / 2;
+      const depth = Math.sqrt(93 ** 2 - (spacing / 2) ** 2);
+      ctx.fillStyle = '#000';
+      for (const side of [-1, 1]) {
+        ctx.save();
+        const u = side * lateral, v = side * vertical;
+        const z = depth * cosPitch - v * sinPitch;
+        ctx.transform(
+          cosYaw - sinYaw * cosPitch * u / depth, -sinPitch * u / depth,
+          -sinYaw * (sinPitch + cosPitch * v / depth), cosPitch - sinPitch * v / depth,
+          u * cosYaw + z * sinYaw, v * cosPitch + depth * sinPitch
+        );
+        ctx.rotate(roll);
+        ctx.scale(1, blink);
+        drawEye(ctx, mood, side, time, blend);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function preview(target, variant, angle) {
+      drawBlob(target.getContext('2d'), {
+        variant, x: target.width / 2, y: target.height / 2 + 1,
+        radius: target.height * .45, tilt: angle, squash: 0
+      });
+    }
+
+    function baseRadius() {
+      return clamp(Math.min(width / 9, height / 5.6), 22, 116);
+    }
+
+    function makeBlob(index, x, y, scale, tilt) {
+      return {
+        variant: variants[index], x, y, radius: baseRadius() * scale, scale, tilt, homeTilt: tilt,
+        vx: Math.cos(index * 2.5) * 31, vy: Math.sin(index * 2.5) * 27,
+        nextHop: elapsed + 1 + (index % 8) * .83, mood: 'Auto',
+        squash: 0, wobble: 0, phase: Math.random() * 9, lookX: 0, lookY: 0,
+        nextBlink: elapsed + 2 + Math.random() * 5
+      };
+    }
+
+    function edges(blob) {
+      const side = blob.radius * 1.04;
+      const top = blob.radius * 1.04;
+      const bottom = height - (mode === 'bounce' ? 30 : 5) - blob.radius * (mode === 'float' ? 1 : .85);
+      return { side, top, bottom };
+    }
+
+    function contain(blob) {
+      const { side, top, bottom } = edges(blob);
+      blob.x = clamp(blob.x, side, width - side);
+      blob.y = clamp(blob.y, top, bottom);
+    }
+
+    function resize() {
+      const oldWidth = width;
+      const oldHeight = height;
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      if (!width || !height) return;
+      density = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * density);
+      canvas.height = Math.round(height * density);
+      if (oldWidth && oldHeight) {
+        for (const blob of blobs) {
+          blob.x *= width / oldWidth;
+          blob.y *= height / oldHeight;
+          blob.radius = baseRadius() * blob.scale;
+          contain(blob);
+        }
+      }
+      render();
+    }
+
+    function updateCount(message) {
+      document.querySelector('#count').textContent = `${blobs.length} blobs${blobs.length === limit ? ' · Full' : ''}`;
+      document.querySelector('#announcement').textContent = `${message} ${blobs.length} blobs in play.`;
+      for (const button of shapeList.children) {
+        button.setAttribute('aria-disabled', String(blobs.length >= limit));
+      }
+    }
+
+    function seed() {
+      if (drag) finishDrag(null, true);
+      blobs = initial.map(([index, x, y, scale, tilt]) => makeBlob(index, x * width, y * height, scale, tilt));
+      for (const blob of blobs) contain(blob);
+    }
+
+    function addBlob(index) {
+      if (blobs.length >= limit) {
+        document.querySelector('#announcement').textContent = 'The playground is full. Reset to make room.';
+        return;
+      }
+      const anchor = blobs[(blobs.length + 2) % blobs.length];
+      const blob = makeBlob(index, width * (.22 + Math.random() * .56), height * (.24 + Math.random() * .49),
+        .72 + Math.random() * .25, (Math.random() - .5) * .5);
+      if (paused) {
+        // Keep new faces usable when the simulation is frozen.
+        const gap = blob.radius * 1.15;
+        const { side, top, bottom } = edges(blob);
+        let bestClearance = -Infinity;
+        for (let y = top; y <= bottom; y += gap) {
+          for (let x = side; x <= width - side; x += gap) {
+            const clearance = Math.min(...blobs.map(other => Math.hypot(other.x - x, other.y - y) - other.radius));
+            if (clearance > bestClearance) {
+              bestClearance = clearance;
+              blob.x = x;
+              blob.y = y;
+            }
+          }
+        }
+      } else {
+        blob.vx = anchor && anchor.x > blob.x ? -85 : 85;
+        blob.vy = mode === 'bounce' ? -170 : -45;
+        blob.wobble = .9;
+      }
+      contain(blob);
+      blobs.push(blob);
+      if (!paused) react(blob, 'Starry', 1.4);
+      updateCount(`${blob.variant.name} joined.`);
+      render();
+    }
+
+    function settleCollision(a, b) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const distance = Math.hypot(dx, dy);
+      const overlap = (a.radius + b.radius) * .88 - distance;
+      if (overlap <= 0) return;
+      const nx = distance ? dx / distance : 1;
+      const ny = distance ? dy / distance : 0;
+      const aWeight = a === drag?.blob ? 0 : 1 / (a.radius * a.radius);
+      const bWeight = b === drag?.blob ? 0 : 1 / (b.radius * b.radius);
+      const share = aWeight / (aWeight + bWeight);
+      a.x -= nx * overlap * share;
+      a.y -= ny * overlap * share;
+      b.x += nx * overlap * (1 - share);
+      b.y += ny * overlap * (1 - share);
+      const speed = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      if (speed >= 0) return;
+      const push = -speed * 1.58;
+      a.vx -= nx * push * share;
+      a.vy -= ny * push * share;
+      b.vx += nx * push * (1 - share);
+      b.vy += ny * push * (1 - share);
+      if (push > 65) {
+        if (push > 265) {
+          react(a, 'Grumpy', .64);
+          react(b, 'Wow', .55);
+        }
+        a.wobble += Math.min(push / 250, 1.6);
+        b.wobble += Math.min(push / 250, 1.6);
+      }
+    }
+
+    function step(dt) {
+      for (const blob of blobs) {
+        if (blob !== drag?.blob) {
+          const floating = mode === 'float';
+          if (elapsed >= blob.nextHop) {
+            blob.nextHop = elapsed + 5 + Math.random() * 6;
+            blob.vy += floating ? (blob.y < height / 3 ? 56 : -42) : -235;
+            blob.vx += (Math.random() - .5) * 100;
+            const idle = ['Wink', 'Curious', 'Sly', 'Dreamy', 'Happy', 'Shy', 'Love', 'Eager'];
+            react(blob, idle[Math.floor(Math.random() * idle.length)], 1.2);
+          }
+          if (floating) {
+            const t = elapsed + blob.phase;
+            const driftX = Math.sin(t * .76) * 32;
+            const driftY = Math.cos(t * .94) * 28;
+            blob.vx += (driftX - blob.vx * .53 + (width / 2 - blob.x) * .025) * dt;
+            blob.vy += (driftY - blob.vy * .53 + (height / 2 - blob.y) * .045) * dt;
+            if (pointer.active) {
+              const dx = blob.x - pointer.x;
+              const dy = blob.y - pointer.y;
+              const distance = Math.hypot(dx, dy);
+              const gap = distance - blob.radius;
+              if (gap > 0 && gap < 90) {
+                const impulse = 190 * Math.sin(Math.PI * gap / 90) * dt / distance;
+                blob.vx += dx * impulse;
+                blob.vy += dy * impulse;
+              }
+            }
+          } else {
+            blob.vy += 830 * dt;
+            blob.vx *= Math.exp(-dt * .8);
+          }
+          blob.x += blob.vx * dt;
+          blob.y += blob.vy * dt;
+          const { side, top, bottom } = edges(blob);
+          if (blob.x < side || blob.x > width - side) {
+            blob.vx = Math.abs(blob.vx) * (blob.x < side ? .73 : -.73);
+            blob.wobble += .35;
+          }
+          if (blob.y < top) blob.vy = Math.abs(blob.vy) * .64;
+          if (blob.y > bottom) {
+            if (blob.vy > 30) blob.wobble += Math.min(blob.vy / 175, 2);
+            blob.vy = blob.vy > 35 ? -blob.vy * .57 : 0;
+            if (!floating) blob.vx *= Math.exp(-dt * 3.2);
+          }
+          contain(blob);
+        }
+        const sway = Math.sin(elapsed * 1.4 + blob.phase) * .12;
+        const target = blob.homeTilt + sway + clamp(blob.vx / 1250, -.32, .32);
+        blob.tilt += (target - blob.tilt) * Math.min(1, dt * 5);
+        // Each blob takes turns looking at different neighbors.
+        const turn = Math.floor(elapsed / 2.2 + blob.phase);
+        const focus = pointer.active ? pointer : blobs[turn % blobs.length];
+        const dx = focus.x - blob.x;
+        const dy = focus.y - blob.y;
+        const range = Math.max(110, Math.hypot(dx, dy));
+        const lookX = (dx * Math.cos(blob.tilt) + dy * Math.sin(blob.tilt)) / range * 20;
+        const lookY = (dy * Math.cos(blob.tilt) - dx * Math.sin(blob.tilt)) / range * 17;
+        const response = 1 - Math.exp(-dt * 12);
+        blob.lookX += (lookX - blob.lookX) * response;
+        blob.lookY += (lookY - blob.lookY) * response;
+        blob.wobble += (-blob.squash * 128 - blob.wobble * 9) * dt;
+        blob.squash = clamp(blob.squash + blob.wobble * dt, -.05, .05);
+      }
+
+      for (let i = 0; i < blobs.length; i++) {
+        for (let j = i + 1; j < blobs.length; j++) settleCollision(blobs[i], blobs[j]);
+        contain(blobs[i]);
+      }
+    }
+
+    function render() {
+      context.setTransform(density, 0, 0, density, 0, 0);
+      context.clearRect(0, 0, width, height);
+      if (mode === 'bounce') {
+        for (const blob of blobs) {
+          const gap = Math.max(0, edges(blob).bottom - blob.y);
+          context.fillStyle = `rgba(8, 6, 16, ${.32 / (1 + gap / 65)})`;
+          context.beginPath();
+          context.ellipse(blob.x, height - 29, blob.radius * .76, blob.radius * .12, 0, 0, Math.PI * 2);
+          context.fill();
+        }
+      }
+      for (const blob of blobs) {
+        const sinceBlink = elapsed - blob.nextBlink;
+        if (sinceBlink > .17) blob.nextBlink = elapsed + 2 + Math.random() * 5;
+        const blink = !paused && sinceBlink >= 0 && sinceBlink <= .17 ? .10 + .90 * Math.abs(1 - sinceBlink / .085) : 1;
+        drawBlob(context, blob, blink);
+      }
+    }
+
+    function animate(time) {
+      frame = 0;
+      if (paused || document.hidden) return;
+      const dt = lastTime ? clamp((time - lastTime) / 1000, 0, 1 / 30) : 0;
+      lastTime = time;
+      elapsed += dt;
+      if (dt) {
+        const substeps = Math.max(1, Math.ceil(dt / (1 / 120)));
+        for (let i = 0; i < substeps; i++) step(dt / substeps);
+      }
+      render();
+      frame = requestAnimationFrame(animate);
+    }
+
+    function syncMotion() {
+      pause.setAttribute('aria-pressed', String(paused));
+      document.querySelector('#motion-label').textContent = paused ? 'Resume' : 'Pause';
+      shakeButton.disabled = paused;
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      lastTime = 0;
+      if (!paused && !document.hidden) frame = requestAnimationFrame(animate);
+      render();
+    }
+
+    function setMode(next, kick = true) {
+      if (mode === next) return;
+      mode = next;
+      stage.classList.toggle('ground', mode === 'bounce');
+      for (const button of document.querySelectorAll('[data-mode]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+      }
+      for (const blob of blobs) {
+        if (kick && !paused && mode === 'float' && blob !== drag?.blob) {
+          blob.vy = -100 - Math.random() * 95;
+          blob.vx += (Math.random() - .5) * 125;
+        }
+        contain(blob);
+      }
+      render();
+    }
+
+    function shake() {
+      if (paused) return;
+      for (const blob of blobs) {
+        if (blob === drag?.blob) continue;
+        blob.vx = clamp(blob.vx * .35 + (Math.random() - .5) * 475, -450, 450);
+        blob.vy = mode === 'bounce' ? -280 - Math.random() * 240 : (Math.random() - .5) * 480;
+        blob.wobble += 1.1;
+        react(blob, 'Dizzy', 1.5);
+      }
+    }
+
+    function readPointer(event) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = event.clientX - rect.left;
+      pointer.y = event.clientY - rect.top;
+      pointer.active = true;
+    }
+
+    function hit() {
+      return blobs.findLast(blob => Math.hypot(pointer.x - blob.x, pointer.y - blob.y) < blob.radius * .94 + 7);
+    }
+
+    function moveDrag(event) {
+      if (event.pointerId !== drag.id) return;
+      const blob = drag.blob;
+      const x = blob.x;
+      const y = blob.y;
+      blob.x = pointer.x - drag.offsetX;
+      blob.y = pointer.y - drag.offsetY;
+      contain(blob);
+      const dt = clamp((event.timeStamp - drag.time) / 1000, .009, .09);
+      drag.vx = .4 * drag.vx + .6 * clamp((blob.x - x) / dt, -1250, 1250);
+      drag.vy = .4 * drag.vy + .6 * clamp((blob.y - y) / dt, -1250, 1250);
+      drag.moved ||= Math.hypot(blob.x - drag.startX, blob.y - drag.startY) > 5;
+      drag.time = event.timeStamp;
+      blob.vx = paused ? 0 : drag.vx;
+      blob.vy = paused ? 0 : drag.vy;
+      if (paused) render();
+    }
+
+    function finishDrag(event, cancelled = false) {
+      if (!drag || (event && event.pointerId !== drag.id)) return;
+      const { blob, id, moved, time, vx, vy } = drag;
+      drag = null;
+      if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+      canvas.classList.remove('grabbing');
+      if (!cancelled && !moved && !colorList.hidden) {
+        blob.color = ink;
+        document.querySelector('#announcement').textContent = blob.variant.name + ' · ' + (ink ?? 'Original');
+        render();
+      } else if (!cancelled && !moved && !moodList.hidden) {
+        blob.mood = brush;
+        blob.until = 0;
+        document.querySelector('#announcement').textContent = blob.variant.name + ' · ' + brush;
+        render();
+      }
+      if (paused || cancelled) {
+        blob.vx = 0;
+        blob.vy = 0;
+      } else if (moved) {
+        const freshness = clamp(1 - (event.timeStamp - time) / 140, 0, 1);
+        blob.vx = vx * freshness;
+        blob.vy = vy * freshness;
+        if (Math.hypot(blob.vx, blob.vy) > 260) react(blob, 'Shocked', .8);
+        blob.wobble += .75;
+      } else {
+        blob.vx += (Math.random() - .5) * 125;
+        blob.vy = mode === 'bounce' ? -390 : -170;
+        if (!shapeList.hidden) react(blob, 'Laugh', 1.2);
+        blob.wobble += 2;
+      }
+      if (event?.pointerType === 'touch') pointer.active = false;
+      canvas.classList.toggle('grabbable', pointer.active && Boolean(hit()));
+    }
+
+    canvas.addEventListener('pointerdown', event => {
+      if (drag || event.button !== 0) return;
+      readPointer(event);
+      const blob = hit();
+      if (!blob) {
+        if (!paused) {
+          for (const neighbor of blobs) {
+            const dx = neighbor.x - pointer.x;
+            const dy = neighbor.y - pointer.y;
+            const distance = Math.hypot(dx, dy);
+            if (distance > 155 || distance < 1) continue;
+            const push = (1 - distance / 155) * 310;
+            neighbor.vx += dx / distance * push;
+            neighbor.vy += dy / distance * push;
+            neighbor.wobble += .6;
+          }
+        }
+        if (event.pointerType === 'touch') pointer.active = false;
+        return;
+      }
+      blobs = blobs.filter(item => item !== blob);
+      blobs.push(blob);
+      drag = {
+        blob, id: event.pointerId, offsetX: pointer.x - blob.x, offsetY: pointer.y - blob.y,
+        startX: blob.x, startY: blob.y, vx: 0, vy: 0, time: event.timeStamp, moved: false
+      };
+      blob.vx = 0;
+      blob.vy = 0;
+      canvas.setPointerCapture(event.pointerId);
+      canvas.classList.add('grabbing');
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (drag && drag.id !== event.pointerId) return;
+      readPointer(event);
+      if (drag) moveDrag(event);
+      else canvas.classList.toggle('grabbable', Boolean(hit()));
+    });
+    canvas.addEventListener('pointerleave', () => { if (!drag) pointer.active = false; });
+    canvas.addEventListener('pointerup', event => finishDrag(event));
+    canvas.addEventListener('pointercancel', event => finishDrag(event, true));
+    canvas.addEventListener('lostpointercapture', event => finishDrag(event, true));
+    canvas.addEventListener('keydown', event => {
+      if (event.code !== 'Space') return;
+      event.preventDefault();
+      if (!event.repeat) shake();
+    });
+
+    const colorList = document.querySelector('#colors');
+    const custom = document.querySelector('#custom');
+    const useCustom = document.querySelector('#use-custom');
+    const original = document.querySelector('#original');
+    const panels = [
+      ['add', shapeList, playHint],
+      ['paint', moodList, 'Pick a face, then tap a blob. Auto restores reactions.'],
+      ['paint-color', colorList, 'Pick a color or Original, then tap a blob.']
+    ];
+    for (const [id, panel, message] of panels) {
+      document.getElementById(id).onclick = () => {
+        for (const [key, list] of panels) {
+          list.hidden = list !== panel;
+          document.getElementById(key).setAttribute('aria-pressed', String(list === panel));
+        }
+        hint.textContent = message;
+      };
+    }
+
+    let ink;
+    function selectInk(button, color) {
+      ink = color;
+      for (const item of colorList.querySelectorAll('button')) {
+        item.setAttribute('aria-pressed', String(item === button));
+      }
+    }
+    for (const index of [6, 2, 8, 10, 1, 11, 4, 0, 3, 17]) {
+      const { name, color } = variants[index];
+      const swatch = document.createElement('button');
+      swatch.className = 'swatch';
+      swatch.style.background = color;
+      swatch.title = name + ' · ' + color;
+      swatch.setAttribute('aria-label', swatch.title);
+      swatch.onclick = () => selectInk(swatch, color);
+      colorList.insertBefore(swatch, custom);
+    }
+    custom.oninput = useCustom.onclick = () => selectInk(useCustom, custom.value);
+    original.onclick = () => selectInk(original, null);
+    colorList.firstElementChild.click();
+
+    for (const mood of moods) {
+      const button = document.createElement('button');
+      const icon = document.createElement('canvas');
+      icon.width = 108;
+      icon.height = 96;
+      const ctx = icon.getContext('2d');
+      ctx.fillStyle = 'white';
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(54 + side * 24, 48);
+        drawEye(ctx, mood, side);
+        ctx.restore();
+      }
+      button.append(icon, mood);
+      button.setAttribute('aria-pressed', String(mood === brush));
+      button.onclick = () => {
+        brush = mood;
+        for (const item of moodList.children) item.setAttribute('aria-pressed', String(item === button));
+      };
+      moodList.append(button);
+    }
+
+    for (const [index, variant] of variants.entries()) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'shape';
+      button.setAttribute('aria-label', `Add ${variant.name}`);
+      const icon = document.createElement('canvas');
+      icon.width = 116;
+      icon.height = 112;
+      icon.setAttribute('aria-hidden', 'true');
+      button.title = `Add ${variant.name}`;
+      button.append(icon);
+      shapeList.append(button);
+      preview(icon, variant, initial[index]?.[4] ?? 0);
+      button.addEventListener('click', () => addBlob(index));
+    }
+
+    shakeButton.addEventListener('click', shake);
+    for (const button of document.querySelectorAll('[data-mode]')) {
+      button.addEventListener('click', () => setMode(button.dataset.mode));
+    }
+    document.querySelector('#reset').addEventListener('click', () => {
+      setMode('float', false);
+      seed();
+      updateCount('Playground reset.');
+      render();
+    });
+    pause.addEventListener('click', () => {
+      motionChosen = true;
+      paused = !paused;
+      syncMotion();
+    });
+    motionPreference.addEventListener('change', event => {
+      if (motionChosen) return;
+      paused = event.matches;
+      syncMotion();
+    });
+    document.addEventListener('visibilitychange', syncMotion);
+    resize();
+    seed();
+    syncMotion();
+    new ResizeObserver(resize).observe(stage);
+  </script>
+</body>
+</html>

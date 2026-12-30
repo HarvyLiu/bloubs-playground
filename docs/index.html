@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bloubs · Asset library</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: auto; max-width: 1220px; background: #080808; color: white; font: 16px/1.5 system-ui; padding: 4vw }
+  header, nav, label { display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
+  header { justify-content: space-between }
+  h1 { font-size: clamp(36px,6vw,76px); line-height: 1; letter-spacing: -.065em; margin: 0 }
+  a { color: white; text-underline-offset: 5px }
+  nav { margin: 32px 0; color: #bbb }
+  select, button { font: inherit; color: white; background: #1a1a1a; border: 1px solid #333; border-radius: 20px; padding: 8px 14px; cursor: pointer }
+  input { width: 46px; height: 40px; padding: 3px; background: #222; border: 1px solid #555; border-radius: 10px; cursor: pointer }
+  button:disabled { cursor: default; opacity: .5 }
+  main { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 12px }
+  @media(max-width: 940px) { main { grid-template-columns: repeat(4,minmax(0,1fr)) } }
+  @media(max-width: 620px) { main { grid-template-columns: repeat(3,minmax(0,1fr)) } }
+  @media(max-width: 420px) { main { grid-template-columns: repeat(2,minmax(0,1fr)) } }
+  button { background: #101010; padding: 12px; font-size: 14px }
+  button:hover, button:focus-visible { border-color: #aaa; background: #191919 }
+  canvas { display: block; width: 100%; max-width: 150px; margin: auto }
+</style>
+<header><h1>Bloubs</h1><a href="playground.html">Open playground ↗</a></header>
+<nav>
+  <label>Expression <select id="mood"></select></label>
+  <label>PNG size <select id="size"><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></label>
+  <label>Color <input type="color" id="color" value="#ffb5df"></label>
+  <button id="apply">Use color</button>
+  <button id="restore" disabled>Original colors</button>
+</nav>
+<p>Choose a shape to download a transparent PNG.</p>
+<main></main>
+<script src="bloubs.js"></script>
+<script>
+  const mood = document.querySelector('#mood');
+  const size = document.querySelector('#size');
+  const picker = document.querySelector('#color');
+  const restore = document.querySelector('#restore');
+  const apply = document.querySelector('#apply');
+  let color;
+  function recolor(value) {
+    color = value;
+    restore.disabled = !color;
+    apply.textContent = color || 'Use color';
+    apply.disabled = Boolean(color);
+    paint();
+  }
+  picker.oninput = apply.onclick = () => recolor(picker.value);
+  restore.onclick = () => recolor();
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const name of Bloubs.moods) mood.add(new Option(name, name));
+
+  function download(shape) {
+    const image = document.createElement('canvas');
+    image.width = image.height = Number(size.value);
+    Bloubs.draw(image.getContext('2d'), { shape, mood: mood.value, color });
+    const link = document.createElement('a');
+    link.download = [shape, mood.value, color?.slice(1), size.value].filter(Boolean).join('-').toLowerCase() + '.png';
+    link.href = image.toDataURL();
+    link.click();
+  }
+
+  const previews = Bloubs.shapes.map(shape => {
+    const button = document.createElement('button');
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 300;
+    button.append(canvas, shape);
+    button.onclick = () => download(shape);
+    document.querySelector('main').append(button);
+    return { shape, ctx: canvas.getContext('2d') };
+  });
+
+  let frame;
+  function paint(ms = 0) {
+    cancelAnimationFrame(frame);
+    if (document.hidden) return;
+    const time = motion.matches ? 0 : ms / 1000;
+    for (const { shape, ctx } of previews) {
+      ctx.clearRect(0, 0, 300, 300);
+      Bloubs.draw(ctx, { shape, mood: mood.value, color, time });
+    }
+    if (!motion.matches && ['Starry','Love','Dizzy','Dreamy','Laugh','Eager'].includes(mood.value)) {
+      frame = requestAnimationFrame(paint);
+    }
+  }
+  mood.onchange = () => paint();
+  motion.onchange = () => paint();
+  document.addEventListener('visibilitychange', () => paint());
+  paint();
+</script>
+</html>

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bloubs",
+  "version": "1.1.0",
+  "description": "Use 24 Bloub shapes and 18 face settings in artwork, interfaces and animations.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Bloubs",
+        "shortDescription": "Create playful blob characters",
+        "category": "Creativity",
+        "brandColor": "#995AFF",
+        "defaultPrompt": "Make a blinking Bloub mascot for my project."
+      }
+    }
+  }
+}
