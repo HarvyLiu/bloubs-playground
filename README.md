@@ -2,8 +2,9 @@
 
 Bloubs are flat-color characters with two eyes, 24 shapes and 18 face settings. Toss them around the playground, paint individual characters, or export transparent PNGs in custom colors.
 
-- [Playground](https://harvyliu.github.io/bloubs/playground.html)
-- [Asset library](https://harvyliu.github.io/bloubs/)
+- [Playground](https://bloubs-playground.vercel.app/playground.html)
+- [Asset library](https://bloubs-playground.vercel.app/)
+- [GitHub Pages mirror](https://harvyliu.github.io/bloubs/)
 - [Release downloads](https://github.com/HarvyLiu/bloubs/releases)
 
 Open `docs/index.html` or `docs/playground.html` in a browser for offline use. The catalog has 432 preset PNGs in `docs/png/`. Use **Colors** in the playground to recolor one character at a time. The catalog also exports custom colors at up to 2048 × 2048.
