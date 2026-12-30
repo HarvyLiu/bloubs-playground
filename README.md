@@ -10,6 +10,10 @@ Toss little two-eyed characters around, give them a face, and take one home as a
 
 </div>
 
+## Design guideline
+
+**Bloubs have two eyes and nothing else on their faces.** Never add a mouth, nose, eyebrows, cheeks, or any other facial detail unless the user explicitly asks for that specific feature. Show emotion through eye shape, gaze, blinking, and body movement. A request for a happy, laughing, or more expressive Bloub still means eyes only.
+
 ## Give a Bloub some personality
 
 Try adding **Boo** from **Shapes**. Pick **Sleepy** under **Expressions**, then tap Boo. Switch to **Colors**, pick a shade of your own, and tap Boo again. Even ghosts look good in pink.

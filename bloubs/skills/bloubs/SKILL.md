@@ -7,6 +7,10 @@ description: Create, export, animate, or integrate Bloubs, the user's original f
 
 Resolve paths relative to this skill. Open [the catalog](assets/index.html) to preview the family and [the playground](assets/playground.html) for tossing, blinking and collision behavior.
 
+## Keep faces eyes-only
+
+**Bloubs have two eyes and nothing else on their faces.** Never add a mouth, nose, eyebrows, cheeks, or any other facial detail unless the user explicitly asks for that specific feature. Show emotion through eye shape, gaze, blinking, and body movement. A request for a happy, laughing, or more expressive Bloub still means eyes only.
+
 ## Pick an asset
 
 For a static request, copy the matching transparent 512 × 512 PNG from `assets/png/<shape>/<mood>.png` into the destination. Both names are lowercase, for example `assets/png/kit/wink.png`. Auto gives the resting face. Use the catalog for other sizes or custom body colors. Choose Color to update all previews and download the selected shape in that color. Original colors restores the family palette. In the playground, choose Colors, pick a swatch or edit the custom color, then tap individual blobs. Select Original and tap to restore one. Keep enough contrast for black eyes.
