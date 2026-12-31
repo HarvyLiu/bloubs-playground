@@ -164,15 +164,16 @@
 
     // Face position, separation and rotation are shared by both eyes.
     const variants = [
-      { name: 'Orbit', color: '#995aff', face: [21, -26, 44, -.38], body: roundedBox(178, 178, 89) },
-      { name: 'Loaf', color: '#00cd83', face: [-8, -14, 49, 0], body: roundedBox(198, 134, 67) },
-      { name: 'Tilt', color: '#ff781c', face: [-12, 4, 46, 0], body: roundedBox(158, 158, 38) },
-      { name: 'Wedge', color: '#ff419b', face: [0, 24, 40, 0],
-        body: new Path2D('M-25-68Q0-111 25-68L87 39Q109 77 63 77H-63Q-109 77-87 39Z') },
-      { name: 'Dip', color: '#168dff', face: [11, 12, 44, -.12],
-        body: new Path2D('M-78 14C-78-19-40-64-15-87Q0-101 15-87C40-64 78-19 78 14A78 78 0 0 1-78 14Z') },
-      { name: 'Lump', color: '#ffb00d', face: [-13, 4, 43, .16],
-        body: new Path2D('M-42 72C-102 72-116-10-63-31Q-55-34-51-43C-32-88 32-88 51-43Q55-34 63-31C116-10 102 72 42 72Z') },
+      { name: 'Orbit', color: '#995aff', face: [29, -36, 52, -.46], body: roundedBox(178, 178, 89) },
+      { name: 'Loaf', color: '#00cd83', face: [-12, -10, 48, 0], body: roundedBox(202, 139, 69.5) },
+      { name: 'Tilt', color: '#ff781c', face: [10, 12, 41, -.07],
+        body: new Path2D('M0-79C65-79 79-65 79 0S65 79 0 79S-79 65-79 0S-65-79 0-79Z') },
+      { name: 'Wedge', color: '#ff3195', face: [6, -5, 39, .04],
+        body: new Path2D('M0-91C17-91 29-73 44-49L80 10C105 51 93 66 59 76C25 86-25 86-59 76C-93 66-105 51-80 10L-44-49C-29-73-17-91 0-91Z') },
+      { name: 'Dip', color: '#168dff', face: [-8, 17, 43, -.09],
+        body: new Path2D('M-5-97C2-99 9-91 17-83L57-42C72-26 80-8 80 12A80 80 0 0 1-80 12C-80-8-72-26-57-42L-17-87Q-10-96-5-97Z') },
+      { name: 'Lump', color: '#ffac08', face: [-9, 13, 42, 0],
+        body: new Path2D('M-72-23C-72-71-21-99 14-70Q17-67 21-69C55-81 88-52 78-15Q77-12 81-9C119 21 91 83 42 70Q39 69 36 71C15 88-17 87-37 70Q-40 67-44 68C-99 78-120 6-76-18Q-72-20-72-23Z') },
       { name: 'Comet', color: '#ff394d', face: [8, 6, 46, -.1],
         body: new Path2D('M-81 50V0A81 81 0 0 1 81 0V50Q81 78 53 78H-53Q-81 78-81 50Z') },
       { name: 'Twin', color: '#21c2c0', face: [0, 0, 44, 0],
@@ -221,8 +222,8 @@
     const limit = 24;
     const pointer = { x: 0, y: 0, active: false };
     const initial = [
-      [0, .17, .36, 1.17, -.16], [1, .42, .19, .9, .18], [2, .76, .26, .81, -.24],
-      [3, .32, .73, .94, -.13], [4, .58, .58, 1.2, .13], [5, .84, .72, 1, .22],
+      [0, .17, .36, 1.17, -.06], [1, .42, .19, .9, .18], [2, .76, .26, .81, -.24],
+      [3, .32, .73, .94, -.25], [4, .58, .58, 1.2, -.29], [5, .84, .72, 1, .14],
       [6, .09, .79, .53, .21], [7, .94, .4, .55, -.22]
     ];
     let blobs = [];
@@ -255,14 +256,14 @@
 
     // Angles mirror across the face. Special expressions share the same eye anchors.
     const poses = {
-      Auto:    { width: 23.5, height: 48 },
+      Auto:    { width: 24.5, height: 53 },
       Happy:   { width: 23, height: 32, angle: .24, lift: 5 },
-      Wink:    { width: 23.5, height: 48 },
+      Wink:    { width: 24.5, height: 53 },
       Wow:     { width: 32, height: 37, lift: 4 },
-      Curious: { width: 27, height: 44, right: { width: 29, height: 16, lift: 8, angle: .15 } },
-      Sleepy:  { width: 29, height: 15, lift: -7 },
-      Grumpy:  { width: 22, height: 39, angle: .54 },
-      Sad:     { width: 21, height: 38, angle: -.42, lift: -7 },
+      Curious: { width: 42, height: 45, right: { width: 21, height: 22, lift: 8 } },
+      Sleepy:  { width: 38, height: 13, lift: -6 },
+      Grumpy:  { width: 20, height: 49, angle: .51 },
+      Sad:     { width: 20, height: 46, angle: -.44, lift: -7 },
       Love:    { inset: -2 },
       Starry:  { inset: -2 },
       Shy:     { width: 17, height: 29, lift: -9, inset: 4, angle: -.12 },
@@ -341,6 +342,16 @@
       ctx.fill();
     }
 
+    // Unit semicircles joined by sampled sides for smooth turns at large export sizes.
+    const capsule = [];
+    for (const sign of [1, -1]) {
+      for (let i = 0; i <= 40; i++) {
+        const t = i * Math.PI / 40;
+        capsule.push([sign * Math.cos(t), sign * Math.sin(t), sign]);
+      }
+      for (let i = 1; i < 10; i++) capsule.push([-sign, 0, sign * (1 - i / 5)]);
+    }
+
     function drawBlob(ctx, blob, blink = 1) {
       const { variant, x, y, radius, tilt, squash } = blob;
       const r = radius / 100;
@@ -363,28 +374,52 @@
       const blend = paused || mood === 'Auto' ? 1 : 1 - Math.pow(1 - clamp(Math.min(elapsed - blob.changedAt, remaining) / .16, 0, 1), 3);
       const giggle = mood === 'Laugh' ? Math.sin(time * 22) * 4 : 0;
       const sway = mood === 'Dreamy' ? Math.sin(time * 2) * .15 : 0;
-      // Project both anchors and their local tangent planes onto a rounded face.
-      const yaw = (cx + lookX) / 93;
-      const pitch = (cy + lookY * .85 + giggle) / 93;
+      // Rotate a spherical face patch toward the gaze vector without introducing extra roll.
+      const orbit = variant.name === 'Orbit';
+      const wedge = variant.name === 'Wedge';
+      const narrow = variant.name === 'Flutter' || variant.name === 'Flicker';
+      const reach = wedge ? .47 : narrow ? .57 : orbit ? .84 : .79;
+      const gx = cx + lookX * reach, gy = cy + lookY * reach + giggle;
+      const surface = orbit ? 89 : 103;
+      const distance = Math.hypot(gx, gy) || 1;
+      const ax = gx / distance, ay = gy / distance;
+      const turn = Math.min(distance / surface, .68);
+      const dx = ax * Math.sin(turn), dy = ay * Math.sin(turn);
+      const loss = 1 - Math.cos(turn);
+      const xx = 1 - ax * ax * loss, yy = 1 - ay * ay * loss, xy = -ax * ay * loss;
       const roll = rotation + sway;
-      const sinYaw = Math.sin(yaw), cosYaw = Math.cos(yaw);
-      const sinPitch = Math.sin(pitch), cosPitch = Math.cos(pitch);
-      const lateral = Math.cos(roll) * spacing / 2;
-      const vertical = Math.sin(roll) * spacing / 2;
-      const depth = Math.sqrt(93 ** 2 - (spacing / 2) ** 2);
-      ctx.fillStyle = '#000';
+      const cos = Math.cos(roll), sin = Math.sin(roll);
+      const scale = wedge ? .81 : variant.name === 'Tilt' ? .91 : 1;
+      const separation = Math.max(spacing, 44 * scale);
+      const pigment = ctx.fillStyle;
+      const rgb = /^#[0-9a-f]{6}$/i.test(pigment) ? parseInt(pigment.slice(1), 16) : 0xffffff;
+      const lightness = .2126 * (rgb >> 16) + .7152 * ((rgb >> 8) & 255) + .0722 * (rgb & 255);
+      ctx.fillStyle = lightness < 78 ? '#f7f8fa' : '#000';
       for (const side of [-1, 1]) {
         ctx.save();
-        const u = side * lateral, v = side * vertical;
-        const z = depth * cosPitch - v * sinPitch;
-        ctx.transform(
-          cosYaw - sinYaw * cosPitch * u / depth, -sinPitch * u / depth,
-          -sinYaw * (sinPitch + cosPitch * v / depth), cosPitch - sinPitch * v / depth,
-          u * cosYaw + z * sinYaw, v * cosPitch + depth * sinPitch
-        );
-        ctx.rotate(roll);
-        ctx.scale(1, blink);
-        drawEye(ctx, mood, side, time, blend);
+        const u = side * cos * separation / 2, v = side * sin * separation / 2;
+        const z = Math.sqrt(surface ** 2 - u * u - v * v);
+        if (mood === 'Auto' || (mood === 'Wink' && side < 0)) {
+          // Project the whole outline so the outside edge bends around the body.
+          const cap = (orbit ? 13.7 : 12.25) * scale;
+          const stem = 14 * scale;
+          ctx.beginPath();
+          for (let i = 0; i < capsule.length; i++) {
+            const [nx, ny, offset] = capsule[i];
+            const ex = nx * cap, ey = (ny * cap + offset * stem) * blink;
+            const x = u + ex * cos - ey * sin, y = v + ex * sin + ey * cos;
+            const depth = Math.sqrt(surface ** 2 - x * x - y * y);
+            ctx.lineTo(xx * x + xy * y + dx * depth, xy * x + yy * y + dy * depth);
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.transform(xx - dx * u / z, xy - dy * u / z, xy - dx * v / z, yy - dy * v / z,
+            xx * u + xy * v + dx * z, xy * u + yy * v + dy * z);
+          ctx.rotate(roll);
+          ctx.scale(scale, scale * blink);
+          drawEye(ctx, mood, side, time, blend);
+        }
         ctx.restore();
       }
       ctx.restore();

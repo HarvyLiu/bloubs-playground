@@ -1,6 +1,6 @@
 {
   "name": "bloubs",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Use 24 Bloub shapes and 18 face settings in artwork, interfaces and animations.",
   "skills": "./skills/",
   "interface": {
