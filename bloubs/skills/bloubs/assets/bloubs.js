@@ -1,4 +1,4 @@
-// Bloubs 1.2 — draw in the caller's Canvas 2D coordinate system.
+// Bloubs 1.3 — draw in the caller's Canvas 2D coordinate system.
 (() => {
   'use strict';
 
@@ -36,141 +36,78 @@
   const variants = [
     { name: 'Orbit', color: '#995aff', face: [29, -36, 52, -.46], body: roundedBox(178, 178, 89) },
     { name: 'Loaf', color: '#00cd83', face: [-12, -10, 48, 0], body: roundedBox(202, 139, 69.5) },
-    { name: 'Tilt', color: '#ff781c', face: [10, 12, 41, -.07],
+    { name: 'Tilt', color: '#ff781c', face: [10, 12, 41, -.07], eyeScale: .91,
       body: new Path2D('M0-79C65-79 79-65 79 0S65 79 0 79S-79 65-79 0S-65-79 0-79Z') },
-    { name: 'Wedge', color: '#ff3195', face: [6, -5, 39, .04],
+    { name: 'Wedge', color: '#ff3195', face: [6, -5, 39, .04], reach: .47, eyeScale: .81,
       body: new Path2D('M0-91C17-91 29-73 44-49L80 10C105 51 93 66 59 76C25 86-25 86-59 76C-93 66-105 51-80 10L-44-49C-29-73-17-91 0-91Z') },
     { name: 'Dip', color: '#168dff', face: [-8, 17, 43, -.09],
       body: new Path2D('M-5-97C2-99 9-91 17-83L57-42C72-26 80-8 80 12A80 80 0 0 1-80 12C-80-8-72-26-57-42L-17-87Q-10-96-5-97Z') },
     { name: 'Lump', color: '#ffac08', face: [-9, 13, 42, 0],
       body: new Path2D('M-72-23C-72-71-21-99 14-70Q17-67 21-69C55-81 88-52 78-15Q77-12 81-9C119 21 91 83 42 70Q39 69 36 71C15 88-17 87-37 70Q-40 67-44 68C-99 78-120 6-76-18Q-72-20-72-23Z') },
-    { name: 'Comet', color: '#ff394d', face: [8, 6, 46, -.1],
-      body: new Path2D('M-81 50V0A81 81 0 0 1 81 0V50Q81 78 53 78H-53Q-81 78-81 50Z') },
-    { name: 'Twin', color: '#21c2c0', face: [0, 0, 44, 0],
-      body: new Path2D('M0-69A53 53 0 0 1 69 0A53 53 0 0 1 0 69A53 53 0 0 1-69 0A53 53 0 0 1 0-69Z') },
-    { name: 'Nova', color: '#ffe334', face: [0, 4, 40, .1], body: radialShape(5, 60, 113, .36) },
-    { name: 'Bloom', color: '#ff67d8', face: [0, 0, 44, -.1], body: radialShape(8, 68, 109, .5) },
-    { name: 'Hex', color: '#a4ed24', face: [10, -6, 44, .08], body: radialShape(3, 95, 95, .22) },
-    { name: 'Gem', color: '#50dcff', face: [0, -4, 41, 0], body: radialShape(2, 109, 109, .25) },
-    { name: 'Love', color: '#ff235f', face: [0, -9, 45, -.12],
-      body: new Path2D('M-13 77C-45 53-94 9-94-29C-94-76-45-97-10-67Q0-58 10-67C45-97 94-76 94-29C94 9 45 53 13 77Q0 87-13 77Z') },
-    { name: 'Bolt', color: '#735aff', face: [0, 0, 39, 0],
-      body: softPolygon([[-40,-94],[40,-94],[40,-40],[94,-40],[94,40],[40,40],[40,94],[-40,94],[-40,40],[-94,40],[-94,-40],[-40,-40]], .29) },
-    { name: 'Bun', color: '#ff9962', face: [0, 20, 44, .06],
-      body: new Path2D('M-68-15Q-63-22-66-32C-87-109-31-121-16-57Q-14-48-6-48H6Q14-48 16-57C31-121 87-109 66-32Q63-22 68-15C105 37 66 86 0 86S-105 37-68-15Z') },
-    { name: 'Fin', color: '#12e8b5', face: [-16, 0, 42, -.08],
-      body: new Path2D('M43-38C-6-93-99-63-99 0S-6 93 43 38Q51 29 60 37L76 51Q97 69 97 39V-39Q97-69 76-51L60-37Q51-29 43-38Z') },
-    { name: 'Kit', color: '#ff8645', face: [-6, 10, 45, -.08],
-      body: new Path2D('M-84 10L-78-65Q-76-90-56-76L-30-57Q-24-52-16-54Q0-57 16-54Q24-52 30-57L56-76Q76-90 78-65L84 10C88 62 43 79 0 79S-88 62-84 10Z') },
-    { name: 'Boo', color: '#e6e5ff', face: [9, -15, 43, .1],
-      body: new Path2D('M-78 64V-9A78 78 0 0 1 78-9V64Q78 96 51 76Q38 65 25 76Q0 98-25 76Q-38 65-51 76Q-78 96-78 64Z') },
-    { name: 'Flutter', color: '#bf78ff', face: [0, -2, 40, 0],
-      body: new Path2D('M-15-51C-80-114-125-46-81 1C-118 45-65 105-16 60Q0 45 16 60C65 105 118 45 81 1C125-46 80-114 15-51Q0-36-15-51Z') },
-    { name: 'Royal', color: '#ffca14', face: [0, 17, 44, 0],
-      body: softPolygon([[-68,74],[-99,-81],[-40,-32],[0,-100],[40,-32],[99,-81],[68,74]], .25) },
-    { name: 'Pip', color: '#ff425d', face: [-9, 12, 45, .1],
-      body: new Path2D('M-10-51C-115-88-96 85-25 85Q0 79 25 85C96 85 115-88 10-51Q0-48-10-51ZM0-59Q1-100 50-98Q49-61 0-59Z') },
-    { name: 'Saucer', color: '#46dbff', face: [0, -7, 44, 0],
-      body: new Path2D('M-70-15C-56-90 56-90 70-15Q71-9 80-6C114 6 112 26 76 35Q65 38 58 47C37 75-37 75-58 47Q-65 38-76 35C-112 26-114 6-80-6Q-71-9-70-15Z') },
-    { name: 'Toast', color: '#ffad74', face: [6, 0, 43, -.12],
-      body: new Path2D('M-69 57V-6Q-69-14-78-20C-112-46-79-83 0-83S112-46 78-20Q69-14 69-6V57Q69 80 46 80H-46Q-69 80-69 57Z') },
-    { name: 'Flicker', color: '#ff5423', face: [0, 23, 41, .07],
-      body: new Path2D('M0 88C-64 88-98 27-64-36Q-57-48-50-34Q-34-3-24-42Q-16-77 8-94Q20-103 21-86C24-40 78-30 78 13C78 55 45 88 0 88Z') }
+    { name: 'Comet', color: '#ff394d', face: [16, -12, 46, -.24],
+      body: new Path2D('M-82 3C-82-47-47-85 0-85S82-47 82 3C82 74 75 79 0 79S-82 74-82 3Z') },
+    { name: 'Twin', color: '#21c2c0', face: [-12, 8, 45, .16],
+      body: new Path2D('M-7-73Q0-69 7-73C65-98 105-41 84 1C104 48 55 97 8 75Q0 71-8 75C-61 96-103 49-84 1C-103-48-58-96-7-73Z') },
+    { name: 'Nova', color: '#ffe334', face: [-9, 7, 42, .14], eyeScale: .89,
+      body: new Path2D('M0-100C20-100 29-58 40-52C52-45 97-52 101-31C106-11 69 5 65 19C61 32 81 71 62 83C44 95 17 65 0 65S-44 95-62 83C-81 71-61 32-65 19C-69 5-106-11-101-31C-97-52-52-45-40-52C-29-58-20-100 0-100Z') },
+    { name: 'Bloom', color: '#ff67d8', face: [14, -9, 45, -.2],
+      body: new Path2D('M0-74C30-103 77-79 75-42C111-26 110 25 75 42C76 80 29 103 0 74C-29 103-76 80-75 42C-110 25-111-26-75-42C-77-79-30-103 0-74Z') },
+    { name: 'Hex', color: '#a4ed24', face: [-14, 12, 44, -.18], body: radialShape(3, 99, 99, .34) },
+    { name: 'Gem', color: '#50dcff', face: [9, -9, 42, .19], eyeScale: .92, body: radialShape(2, 111, 111, .36) },
+    { name: 'Love', color: '#ff235f', face: [8, -11, 45, -.17],
+      body: new Path2D('M0 87C-21 87-96 24-96-29C-96-78-46-98-9-70Q0-63 9-70C46-98 96-78 96-29C96 24 21 87 0 87Z') },
+    { name: 'Bolt', color: '#735aff', face: [-6, -4, 41, .12], eyeScale: .87, reach: .52,
+      body: new Path2D('M0-97Q43-97 43-58Q43-43 58-43C111-43 111 43 58 43Q43 43 43 58C43 111-43 111-43 58Q-43 43-58 43C-111 43-111-43-58-43Q-43-43-43-58Q-43-97 0-97Z') },
+    { name: 'Bun', color: '#ff9962', face: [8, 17, 44, -.13],
+      body: new Path2D('M-71-10C-52-33-93-87-53-97C-20-105-22-48-6-48H6C22-48 20-105 53-97C93-87 52-33 71-10C113 42 64 87 0 87S-113 42-71-10Z') },
+    { name: 'Fin', color: '#12e8b5', face: [-23, -6, 43, -.14], eyeScale: .94,
+      body: new Path2D('M-102 0C-102-62-20-93 35-47C56-29 69-62 88-53C106-44 106 44 88 53C69 62 56 29 35 47C-20 93-102 62-102 0Z') },
+    { name: 'Kit', color: '#ff8645', face: [12, 8, 46, -.16],
+      body: new Path2D('M-86 5C-86-94-76-97-36-65C-22-54-16-59 0-59S22-54 36-65C76-97 86-94 86 5C86 59 51 81 0 81S-86 59-86 5Z') },
+    { name: 'Boo', color: '#e6e5ff', face: [14, -16, 44, -.2],
+      body: new Path2D('M-80 46C-80-17-76-88 0-88S80-17 80 46C80 83 69 91 48 79C23 65 25 90 0 90S-23 65-48 79C-69 91-80 83-80 46Z') },
+    { name: 'Flutter', color: '#bf78ff', face: [5, 1, 43, -.12], reach: .54, eyeScale: .9,
+      body: new Path2D('M-16-53C-76-109-119-54-87-5Q-82 2-87 10C-111 56-57 102-14 61Q0 48 14 61C57 102 111 56 87 10Q82 2 87-5C119-54 76-109 16-53Q0-38-16-53Z') },
+    { name: 'Royal', color: '#ffca14', face: [-11, 16, 44, .16],
+      body: new Path2D('M-74 52C-99-48-104-89-59-55Q-41-41-32-56C-7-103 7-103 32-56Q41-41 59-55C104-89 99-48 74 52C69 73 47 79 0 79S-69 73-74 52Z') },
+    { name: 'Pip', color: '#ff425d', face: [-12, 15, 44, .16],
+      body: new Path2D('M0-54C-21-54-37-68-65-48C-114-13-68 96-21 86Q0 81 21 86C68 96 114-13 65-48C37-68 21-54 0-54ZM2-61C-1-86 20-103 53-99C53-76 32-58 2-61Z') },
+    { name: 'Saucer', color: '#46dbff', face: [13, -9, 43, -.08], eyeScale: .92,
+      body: new Path2D('M-72-18C-49-91 49-91 72-18C76-5 104-6 104 15C104 33 73 32 60 47C34 77-34 77-60 47C-73 32-104 33-104 15C-104-6-76-5-72-18Z') },
+    { name: 'Toast', color: '#ffad74', face: [-11, -10, 44, .19],
+      body: new Path2D('M-73 37C-73 10-70 1-83-16C-114-57-65-84 0-84S114-57 83-16C70 1 73 10 73 37C73 77 67 82 0 82S-73 77-73 37Z') },
+    { name: 'Flicker', color: '#ff5423', face: [6, 21, 42, -.12], reach: .5, eyeScale: .91,
+      body: new Path2D('M0 91C-65 91-95 29-69-26C-55-56-47-10-34-27C-23-42-24-70 3-91C28-110 15-73 42-48C105 10 79 91 0 91Z') }
   ];
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
   }
 
-  // Angles mirror across the face. Special expressions share the same eye anchors.
+  // Eye dimensions are in body coordinates. Positive angles lean the tops apart.
   const poses = {
-    Auto:    { width: 24.5, height: 53 },
-    Happy:   { width: 23, height: 32, angle: .24, lift: 5 },
-    Wink:    { width: 24.5, height: 53 },
-    Wow:     { width: 32, height: 37, lift: 4 },
+    Auto:    {},
+    Happy:   { width: 20, height: 44, angle: -.49, lift: 6, inset: -1 },
+    Wink:    { right: { width: 37, height: 14, angle: -.12, lift: 2, bend: 3 } },
+    Wow:     { width: 36, height: 37, lift: 3 },
     Curious: { width: 42, height: 45, right: { width: 21, height: 22, lift: 8 } },
-    Sleepy:  { width: 38, height: 13, lift: -6 },
+    Sleepy:  { width: 37, height: 13, lift: -6, bend: -1 },
     Grumpy:  { width: 20, height: 49, angle: .51 },
-    Sad:     { width: 20, height: 46, angle: -.44, lift: -7 },
-    Love:    { inset: -2 },
-    Starry:  { inset: -2 },
-    Shy:     { width: 17, height: 29, lift: -9, inset: 4, angle: -.12 },
-    Eager:   { width: 24, height: 51, lift: 7, angle: .14 },
-    Dizzy:   { inset: -2 },
-    Laugh:   { lift: 3 },
-    Focused: { width: 31, height: 21, angle: -.24 },
-    Sly:     { width: 30, height: 20, lift: 6, right: { height: 28, angle: -.16, lift: -3 } },
-    Shocked: { inset: -2, lift: 5 },
-    Dreamy:  { lift: 3 }
+    Sad:     { width: 21, height: 36, angle: -.29, lift: -10, inset: 3 },
+    Love:    { inset: -2, lift: 2 },
+    Starry:  { inset: -2, lift: 3 },
+    Shy:     { width: 18, height: 26, lift: -11, inset: 5, angle: .1 },
+    Eager:   { width: 22, height: 56, lift: 6, angle: .12 },
+    Dizzy:   { width: 23, height: 43, angle: .62, right: { angle: -.62 } },
+    Laugh:   { width: 35, height: 17, bend: 11, lift: 6, angle: .12 },
+    Focused: { width: 34, height: 18, angle: -.32, inset: 1 },
+    Sly:     { width: 32, height: 15, lift: 6, right: { width: 23, height: 42, angle: -.18, lift: -2 } },
+    Shocked: { width: 34, height: 49, lift: 4, inset: -2 },
+    Dreamy:  { width: 33, height: 15, bend: -8, lift: 2, angle: -.15 }
   };
   const moods = Object.keys(poses);
-  const heart = new Path2D('M0 19C-5 15-20 5-20-6C-20-19-6-22 0-12C6-22 20-19 20-6C20 5 5 15 0 19Z');
-  const star = radialShape(5, 13, 23, .2);
-  const spiral = new Path2D();
-  for (let i = 0; i <= 64; i++) {
-    const angle = i * .135;
-    const radius = 1 + i * .24;
-    spiral.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
-  }
 
-  function drawEye(ctx, mood, side, time = 0, blend = 1) {
-    const pair = poses[mood];
-    const eye = side > 0 && pair.right ? pair.right : pair;
-    const width = eye.width ?? pair.width ?? poses.Auto.width;
-    const height = eye.height ?? pair.height ?? poses.Auto.height;
-    const lift = eye.lift ?? pair.lift ?? 0;
-    const angle = eye.angle ?? pair.angle ?? 0;
-    const stretch = mood === 'Eager' ? Math.sin(time * 6) * 3 : 0;
-    ctx.translate(-side * (pair.inset ?? 0) * blend, -lift * blend);
-    ctx.rotate(side * angle * blend);
-    ctx.strokeStyle = ctx.fillStyle;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    if (mood === 'Love' || mood === 'Starry') {
-      const pulse = .96 + .07 * Math.cos(time * 7);
-      ctx.scale(pulse, pulse);
-      if (mood === 'Starry') ctx.rotate(time * 1.6 * side);
-      ctx.fill(mood === 'Love' ? heart : star);
-      return;
-    }
-    if (mood === 'Dizzy') {
-      ctx.rotate(time * 4 * side);
-      ctx.lineWidth = 8.5;
-      ctx.stroke(spiral);
-      return;
-    }
-    if (mood === 'Shocked') {
-      ctx.arc(0, 0, 14, 0, 2 * Math.PI);
-      ctx.lineWidth = 10;
-      ctx.stroke();
-      return;
-    }
-    if (mood === 'Laugh') {
-      ctx.lineWidth = 15;
-      ctx.moveTo(side * 10, -13);
-      ctx.lineTo(-side * 10, 0);
-      ctx.lineTo(side * 10, 13);
-      ctx.stroke();
-      return;
-    }
-    if (mood === 'Happy' || mood === 'Dreamy' || (mood === 'Wink' && side > 0)) {
-      const direction = mood === 'Dreamy' ? -1 : 1;
-      ctx.lineWidth = 15;
-      ctx.moveTo(-12, 6 * direction);
-      ctx.quadraticCurveTo(0, -19 * direction, 12, 6 * direction);
-      ctx.stroke();
-      return;
-    }
-    const w = poses.Auto.width + (width - poses.Auto.width) * blend;
-    const h = poses.Auto.height + (height + stretch - poses.Auto.height) * blend;
-    ctx.beginPath();
-    const corners = mood === 'Focused' || mood === 'Sly' ? [5, 5, 15, 15] : Math.min(w, h) / 2;
-    ctx.roundRect(-w / 2, -h / 2, w, h, corners);
-    ctx.fill();
-  }
-
-  // Unit semicircles joined by sampled sides for smooth turns at large export sizes.
+  // Sample rounded caps and straight sides so even a long blink can wrap around the face.
   const capsule = [];
   for (const sign of [1, -1]) {
     for (let i = 0; i <= 40; i++) {
@@ -178,6 +115,51 @@
       capsule.push([sign * Math.cos(t), sign * Math.sin(t), sign]);
     }
     for (let i = 1; i < 10; i++) capsule.push([-sign, 0, sign * (1 - i / 5)]);
+  }
+
+  // Point order starts on the right and travels clockwise for every contour.
+  const accents = { Love: [], Starry: [] };
+  for (let i = 0; i < capsule.length; i++) {
+    const t = i * 2 * Math.PI / capsule.length;
+    const r = 16 + 5 * Math.cos(4 * t);
+    accents.Starry.push([r * Math.cos(t), r * Math.sin(t)]);
+    accents.Love.push([19 * Math.cos(t) ** 3,
+      15 * Math.sin(t) - 6 * Math.cos(2*t) + 2 * Math.sin(3*t) + Math.cos(4*t) - 2]);
+  }
+
+  function drawEye(ctx, mood, side, time = 0, blend = 1, project, orbit = false) {
+    const pair = poses[mood];
+    const eye = side > 0 && pair.right ? pair.right : pair;
+    const base = orbit ? 27.4 : 24.5;
+    const width = eye.width ?? base;
+    const height = (eye.height ?? base + 28) + (mood === 'Eager' ? Math.sin(time * 6) * 3 : 0);
+    const wobble = mood === 'Dizzy' ? Math.cos(time * 5) : 0;
+    const angle = side * (eye.angle ?? 0) + wobble * .42;
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const lift = (eye.lift ?? 0) + side * wobble * 10;
+    const horizontal = width > height;
+    const cap = Math.min(width, height) / 2;
+    const stem = Math.abs(height - width) / 2;
+    const accent = accents[mood];
+    const pulse = accent ? .96 + .07 * Math.cos(time * 7) : 1;
+    ctx.beginPath();
+    for (let i = 0; i < capsule.length; i++) {
+      const [nx, ny, sign] = capsule[i];
+      let x = nx * cap, y = ny * cap + sign * stem;
+      if (accent) {
+        x = accent[i][0] * pulse;
+        y = accent[i][1] * pulse;
+      } else if (horizontal) {
+        x = -y;
+        y = nx * cap + (eye.bend ?? 0) * ((2 * x / width) ** 2 - .4);
+      }
+      const px = (x * cos - y * sin - side * (pair.inset ?? 0)) * blend + nx * base / 2 * (1 - blend);
+      const py = (x * sin + y * cos - lift) * blend + (ny * base / 2 + sign * 14) * (1 - blend);
+      if (project) project(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
   }
 
   function drawBlob(ctx, blob, blink = 1) {
@@ -198,9 +180,7 @@
     const sway = mood === 'Dreamy' ? Math.sin(time * 2) * .15 : 0;
     // Rotate a spherical face patch toward the gaze vector without introducing extra roll.
     const orbit = variant.name === 'Orbit';
-    const wedge = variant.name === 'Wedge';
-    const narrow = variant.name === 'Flutter' || variant.name === 'Flicker';
-    const reach = wedge ? .47 : narrow ? .57 : orbit ? .84 : .79;
+    const reach = variant.reach ?? (orbit ? .84 : .79);
     const gx = cx + lookX * reach, gy = cy + lookY * reach + giggle;
     const surface = orbit ? 89 : 103;
     const distance = Math.hypot(gx, gy) || 1;
@@ -211,38 +191,20 @@
     const xx = 1 - ax * ax * loss, yy = 1 - ay * ay * loss, xy = -ax * ay * loss;
     const roll = rotation + sway;
     const cos = Math.cos(roll), sin = Math.sin(roll);
-    const scale = wedge ? .81 : variant.name === 'Tilt' ? .91 : 1;
+    const scale = variant.eyeScale ?? 1;
     const separation = Math.max(spacing, 44 * scale);
     const pigment = ctx.fillStyle;
     const rgb = /^#[0-9a-f]{6}$/i.test(pigment) ? parseInt(pigment.slice(1), 16) : 0xffffff;
     const lightness = .2126 * (rgb >> 16) + .7152 * ((rgb >> 8) & 255) + .0722 * (rgb & 255);
     ctx.fillStyle = lightness < 78 ? '#f7f8fa' : '#000';
     for (const side of [-1, 1]) {
-      ctx.save();
-      const u = side * cos * separation / 2, v = side * sin * separation / 2;
-      const z = Math.sqrt(surface ** 2 - u * u - v * v);
-      if (mood === 'Auto' || (mood === 'Wink' && side < 0)) {
-        // Project the whole outline so the outside edge bends around the body.
-        const cap = (orbit ? 13.7 : 12.25) * scale;
-        const stem = 14 * scale;
-        ctx.beginPath();
-        for (let i = 0; i < capsule.length; i++) {
-          const [nx, ny, offset] = capsule[i];
-          const ex = nx * cap, ey = (ny * cap + offset * stem) * blink;
-          const x = u + ex * cos - ey * sin, y = v + ex * sin + ey * cos;
-          const depth = Math.sqrt(surface ** 2 - x * x - y * y);
-          ctx.lineTo(xx * x + xy * y + dx * depth, xy * x + yy * y + dy * depth);
-        }
-        ctx.closePath();
-        ctx.fill();
-      } else {
-        ctx.transform(xx - dx * u / z, xy - dy * u / z, xy - dx * v / z, yy - dy * v / z,
-          xx * u + xy * v + dx * z, xy * u + yy * v + dy * z);
-        ctx.rotate(roll);
-        ctx.scale(scale, scale * blink);
-        drawEye(ctx, mood, side, time, blend);
-      }
-      ctx.restore();
+      const anchor = side * separation / 2;
+      drawEye(ctx, mood, side, time, blend, (ex, ey) => {
+        const u = anchor + ex * scale, v = ey * scale * blink;
+        const x = u * cos - v * sin, y = u * sin + v * cos;
+        const depth = Math.sqrt(surface ** 2 - x * x - y * y);
+        ctx.lineTo(xx * x + xy * y + dx * depth, xy * x + yy * y + dy * depth);
+      }, orbit);
     }
     ctx.restore();
   }
