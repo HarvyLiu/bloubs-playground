@@ -428,13 +428,45 @@
       }
     }
 
-    function wear(ctx, shape, item) {
+    // Clip centers sit on a temple, ear or lobe. Angles follow the local edge.
+    const pins = {
+      Orbit: [-67,-47,-0.55], Loaf: [74,-42,0.47], Tilt: [-60,-46,-.53],
+      Wedge: [-48,-49,-0.57], Dip: [56,-47,0.57], Lump: [-68,-51,-0.5],
+      Comet: [-65,-52,-0.55], Twin: [62,-47,.51], Nova: [-79,-36,-0.27],
+      Bloom: [-65,-49,-0.5], Hex: [61,-43,.5], Gem: [-60,-51,-0.62],
+      Love: [-70,-54,-0.46], Bolt: [40,-58,0.47], Bun: [-43,-51,-.4],
+      Fin: [64,-27,0.4], Kit: [-61,-52,-0.4], Boo: [-64,-59,-0.54],
+      Flutter: [-64,-44,-0.53], Royal: [61,-43,0.42], Pip: [61,-40,0.44],
+      Saucer: [-66,-42,-0.55], Toast: [68,-49,0.48], Flicker: [49,-42,0.45],
+      Flare: [59,-42,.52], Tile: [64,-46,.49], Drum: [66,-49,0.5],
+      Ramp: [-58,-43,-0.52], Egg: [-59,-57,-0.56], Pebble: [65,-47,0.5],
+      Bean: [69,-45,0.47], Crystal: [41,-74,0.6], Shield: [66,-58,0.47],
+      Arch: [-61,-42,-.53], Leaf: [54,-46,0.54], Dome: [64,-36,0.5]
+    };
+
+    function accessoryMount(shape, item) {
+      if (item === 'Bow' || item === 'Daisy') {
+        const small = ['Crystal', 'Gem', 'Nova', 'Wedge', 'Flare'].includes(shape);
+        return [...pins[shape], (item === 'Bow' ? .73 : .82) * (small ? .84 : 1)];
+      }
       const [x, y, angle, size = 1] = mounts[shape];
+      if (item === 'Beanie' || item === 'Cap') {
+        const depth = { Orbit: 9, Loaf: 1, Fin: 1, Kit: 2, Pip: 8, Saucer: 3, Bean: 8, Shield: 6,
+          Wedge: 19, Nova: 20, Gem: 19, Dip: 19, Crystal: 20, Flare: 21, Royal: 17, Flicker: 17 }[shape] ?? 11;
+        return [x, y + depth, angle, size * (depth < 5 ? 1.08 : 1.28)];
+      }
+      if (item === 'Sprout') return [x, y, angle, size];
+      return [x, y + (shape === 'Loaf' || shape === 'Fin' ? 1 : 5), angle, size];
+    }
+
+    function wear(ctx, shape, item) {
+      const [x, y, angle, size] = accessoryMount(shape, item);
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
       ctx.scale(size, size);
-      if (item === 'Bow') ctx.translate(0, -5);
+      if (item === 'Bow') ctx.translate(0, 4);
+      if (item === 'Daisy') ctx.translate(0, 20);
       drawAccessory(ctx, item);
       ctx.restore();
     }
@@ -520,9 +552,9 @@
       let side = blob.radius * 1.04;
       let top = side;
       if (dressed) {
-        const [mx, my] = mounts[blob.variant.name];
+        const [mx, my, , size] = accessoryMount(blob.variant.name, blob.accessory);
         const cos = Math.cos(blob.tilt), sin = Math.sin(blob.tilt);
-        const reach = blob.accessory === 'Bow' ? 48 : blob.accessory === 'Party' ? 72 : 64;
+        const reach = ({ Bow: 51, Daisy: 33, Party: 69 }[blob.accessory] || 64) * size;
         side = Math.max(side, (Math.abs(mx * cos - my * sin) + reach) * blob.radius / 100);
         top = Math.max(top, (reach - mx * sin - my * cos) * blob.radius / 100);
       }

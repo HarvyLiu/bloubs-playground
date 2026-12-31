@@ -1,6 +1,6 @@
 ---
 name: bloubs
-description: Create, export, animate, or integrate Bloubs, the user's original flat-color, two-eyed blob characters. Use for Bloub mascots, stickers, reactions, avatars, playgrounds, or new variants of the Bloubs family.
+description: Create, export, animate, or integrate Bloubs, the user's original flat-color, two-eyed blob characters. Use for Bloub mascots, stickers, reactions, avatars, playgrounds, accessory design and placement, or new variants of the Bloubs family.
 ---
 
 # Bloubs
@@ -21,7 +21,7 @@ Faces are Auto, Happy, Wink, Wow, Curious, Sleepy, Grumpy, Sad, Shy, Eager, Dizz
 
 ## Dress a Bloub
 
-Choose one optional accessory from Sprout, Bow, Crown, Beanie, Daisy, Party or Cap. In the playground choose Accessories, then tap a Bloub. None removes the item. For custom PNGs use the catalog's Accessory menu or pass `accessory: 'Bow'` to `Bloubs.draw`. Leave the default position and radius for a square export with headroom. The 576 preset PNGs use None. When adding a new shape, give it a matching entry in `mounts` for local x, y, angle and optional scale.
+Choose one optional accessory from Sprout, Bow, Crown, Beanie, Daisy, Party or Cap. In the playground choose Accessories, then tap a Bloub. None removes the item. For custom PNGs use the catalog's Accessory menu or pass `accessory: 'Bow'` to `Bloubs.draw`. Leave the default position and radius for a square export with headroom. The 576 preset PNGs use None. For custom items or shapes, follow the [illustrated accessory guide](references/accessories.md). Keep accessories optional, flat and compact. Pin bows and flowers to a temple, ear or lobe. Seat hat bands over the contour and root sprouts at the top. Keep both eyes clear through every expression and gaze. Give each new shape a top anchor in `mounts` and a side anchor in `pins`.
 
 ## Draw or animate
 

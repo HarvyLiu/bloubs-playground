@@ -33,6 +33,8 @@ Choose **Accessories**, pick a piece, and tap a Bloub. Try a sprout on Orbit, a 
 
 Pick an accessory in the asset library to include it in a transparent PNG. In JavaScript, pass `accessory: 'Sprout'` to `Bloubs.draw` or browse `Bloubs.accessories`.
 
+See the [illustrated accessory guide](bloubs/skills/bloubs/references/accessories.md) for placement examples and tips on designing new items.
+
 ## Make a sticker
 
 The [asset library](https://bloubs-playground.vercel.app/) previews the same expression across all 36 shapes. Choose a face, color, and size, then click a character to download it. PNGs have transparent backgrounds and come in **256, 512, 1024, or 2048 px** squares.

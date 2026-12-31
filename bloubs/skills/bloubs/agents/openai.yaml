@@ -1,4 +1,4 @@
 interface:
   display_name: Bloubs
-  short_description: Create and animate colorful two-eyed Bloubs
+  short_description: Create and animate two-eyed Bloubs with optional accessories
   default_prompt: "Use $bloubs to make a small interactive mascot for my page."
