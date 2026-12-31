@@ -80,6 +80,15 @@
       #moods button { font-size: clamp(10px, 2.6vw, 11px); }
       #moods + div { text-align: center; }
     }
+    #wardrobe:not([hidden]) { grid-template-columns: repeat(8, 1fr); width: min(560px, 100%); }
+    #wardrobe button { display: grid; justify-items: center; align-content: center; height: 62px; padding: 0; background: transparent; border: 0; font-size: 12px; color: #bbb; }
+    #wardrobe button:hover, #wardrobe [aria-pressed=true] { background: #363636; color: white; border-radius: 16px; }
+    #wardrobe canvas { width: 46px; height: 38px; }
+    @media(max-width: 520px) {
+      #wardrobe:not([hidden]) { grid-template-columns: repeat(4, 1fr); max-width: 300px; }
+      .picker button { padding: 0 1.6vw; font-size: clamp(11px, 3.25vw, 13px); }
+      footer > div:last-child { text-align: center; }
+    }
     #keys, #count { font-size: 13px; color: #aaa; }
     #count { margin-left: 12px; white-space: nowrap; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -117,9 +126,11 @@
         <button id="add" aria-pressed="true">Shapes</button>
         <button id="paint" aria-pressed="false">Expressions</button>
         <button id="paint-color" aria-pressed="false">Colors</button>
+        <button id="dress" aria-pressed="false">Accessories</button>
       </div>
       <div id="shapes" class="shapes" role="group" aria-label="Add a blob"></div>
       <div id="moods" class="shapes" hidden role="group" aria-label="Choose an expression"></div>
+      <div id="wardrobe" class="shapes" hidden role="group" aria-label="Choose an accessory"></div>
       <div id="colors" class="shapes" hidden role="group" aria-label="Choose a body color">
         <input type="color" id="custom" aria-label="Edit custom color" value="#ffb5df">
         <button id="use-custom" aria-pressed="false">Custom</button>
@@ -341,6 +352,93 @@
       ctx.fill();
     }
 
+    // Coordinates follow each silhouette's upper edge in its own 200-unit space.
+    const mounts = {
+      Orbit: [-36,-80,-.41], Loaf: [19,-68,.07], Tilt: [-26,-76,-.17],
+      Wedge: [0,-84,-.08], Dip: [-4,-88,-.17], Lump: [-27,-80,-.14],
+      Comet: [-21,-81,-.24], Twin: [29,-77,.14], Nova: [0,-91,.04],
+      Bloom: [-32,-84,-.1], Hex: [14,-88,.19], Gem: [0,-88,0],
+      Love: [-42,-80,-.21], Bolt: [0,-92,0], Bun: [-48,-92,-.24,.78],
+      Fin: [-18,-66,.06,.89], Kit: [0,-58,0,.88], Boo: [-23,-82,-.29],
+      Flutter: [-54,-71,-.26,.86], Royal: [0,-83,.02,.84], Pip: [-38,-57,-.28,.82],
+      Saucer: [-20,-67,-.24], Toast: [25,-81,.11], Flicker: [10,-88,.12,.84],
+      Flare: [0,-94,0], Tile: [21,-74,.04], Drum: [9,-86,.07],
+      Ramp: [-9,-80,-.06], Egg: [-14,-96,-.3], Pebble: [24,-79,.04],
+      Bean: [-24,-77,-.32], Crystal: [0,-96,0], Shield: [16,-80,.1],
+      Arch: [-18,-89,-.27], Leaf: [42,-80,-.09], Dome: [16,-69,.16]
+    };
+
+    const accessories = ['None', 'Sprout', 'Bow', 'Crown', 'Beanie', 'Daisy', 'Party', 'Cap'];
+    function drawAccessory(ctx, item) {
+      function fill(color, path) {
+        ctx.fillStyle = color;
+        ctx.fill(new Path2D(path));
+      }
+      function oval(color, x, y, rx, ry = rx, angle = 0) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      function band(color, x, y, w, h) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, h / 2);
+        ctx.fill();
+      }
+      switch (item) {
+        case 'Sprout':
+          fill('#56dc74', 'M-3 4Q-5-14 1-31L7-30Q2-16 4 4Z');
+          fill('#42cd64', 'M2-18C-19-11-38-24-39-44C-18-47 2-39 2-18Z');
+          fill('#b7f447', 'M0-23C-1-44 14-54 37-54C37-31 20-21 0-23Z');
+          break;
+        case 'Bow':
+          fill('#ff3264', 'M0-5C-34-36-44-33-44-7C-44 20-35 22 0-2C35 22 44 20 44-7C44-33 34-36 0-5Z');
+          oval('#ff98b8', 0, -4, 12);
+          break;
+        case 'Crown':
+          fill('#ffcf35', 'M-31 5L-40-34Q-41-41-35-36L-17-22L-4-46Q0-52 4-46L17-22L35-36Q41-41 40-34L31 5Z');
+          band('#ff922b', -34, -3, 68, 11);
+          oval('#ff506f', 0, -18, 6);
+          break;
+        case 'Beanie':
+          oval('#fff2da', 0, -47, 13);
+          fill('#ee4c26','M-42-3C-42-62 42-62 42-3Z');
+          band('#ff8852', -47, -12, 94, 21);
+          band('#fff2da', 14, -6, 19, 9);
+          break;
+        case 'Daisy':
+          for (let i = 0; i < 6; i++) {
+            const a = i * Math.PI / 3;
+            oval('#fffaf2', Math.cos(a)*18, -20 + Math.sin(a)*18, 14, 10, a);
+          }
+          oval('#ffb713', 0, -20, 13);
+          break;
+        case 'Party':
+          fill('#965aff','M-33 3L0-61L33 3Q0 12-33 3Z');
+          fill('#ff99d2','M-19-24L12-38L19-24L-29-5ZM-2 7L27-9L33 3Q18 8-2 7Z');
+          oval('#ffe03d', 0, -58, 10);
+          break;
+        case 'Cap':
+          oval('#6caeff', 0, -39, 7);
+          fill('#1668f9','M-44 4C-44-56 42-56 42 4Z');
+          fill('#4699ff','M-3-40Q29-33 23 2H42C42-24 22-41-3-40Z');
+          band('#80c6ff', -45, -4, 105, 12);
+          break;
+      }
+    }
+
+    function wear(ctx, shape, item) {
+      const [x, y, angle, size = 1] = mounts[shape];
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(size, size);
+      if (item === 'Bow') ctx.translate(0, -5);
+      drawAccessory(ctx, item);
+      ctx.restore();
+    }
+
     function drawBlob(ctx, blob, blink = 1) {
       const { variant, x, y, radius, tilt, squash } = blob;
       const r = radius / 100;
@@ -350,6 +448,7 @@
       ctx.scale(r * (1 + squash), r * (1 - squash));
       ctx.fillStyle = blob.color ?? variant.color;
       ctx.fill(variant.body);
+      if (blob.accessory && blob.accessory !== 'None') wear(ctx, variant.name, blob.accessory);
       ctx.clip(variant.body);
       const { lookX = 0, lookY = 0 } = blob;
       const [cx, cy, spacing, rotation] = variant.face;
@@ -417,8 +516,16 @@
     }
 
     function edges(blob) {
-      const side = blob.radius * 1.04;
-      const top = blob.radius * 1.04;
+      const dressed = blob.accessory && blob.accessory !== 'None';
+      let side = blob.radius * 1.04;
+      let top = side;
+      if (dressed) {
+        const [mx, my] = mounts[blob.variant.name];
+        const cos = Math.cos(blob.tilt), sin = Math.sin(blob.tilt);
+        const reach = blob.accessory === 'Bow' ? 48 : blob.accessory === 'Party' ? 72 : 64;
+        side = Math.max(side, (Math.abs(mx * cos - my * sin) + reach) * blob.radius / 100);
+        top = Math.max(top, (reach - mx * sin - my * cos) * blob.radius / 100);
+      }
       const bottom = height - (mode === 'bounce' ? 30 : 5) - blob.radius * (mode === 'float' ? 1 : .85);
       return { side, top, bottom };
     }
@@ -709,7 +816,12 @@
       drag = null;
       if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
       canvas.classList.remove('grabbing');
-      if (!cancelled && !moved && !colorList.hidden) {
+      if (!cancelled && !moved && !wardrobe.hidden) {
+        blob.accessory = chosen;
+        contain(blob);
+        document.querySelector('#announcement').textContent = blob.variant.name + ' · ' + chosen;
+        render();
+      } else if (!cancelled && !moved && !colorList.hidden) {
         blob.color = ink;
         document.querySelector('#announcement').textContent = blob.variant.name + ' · ' + (ink ?? 'Original');
         render();
@@ -789,7 +901,37 @@
     const custom = document.querySelector('#custom');
     const useCustom = document.querySelector('#use-custom');
     const original = document.querySelector('#original');
+    const wardrobe = document.querySelector('#wardrobe');
+    let chosen = 'Sprout';
+    for (const item of accessories) {
+      const button = document.createElement('button');
+      const icon = document.createElement('canvas');
+      icon.width = 138;
+      icon.height = 114;
+      icon.setAttribute('aria-hidden', 'true');
+      const pen = icon.getContext('2d');
+      pen.translate(69, item === 'Bow' ? 63 : 83);
+      if (item === 'None') {
+        pen.strokeStyle = '#aaa';
+        pen.lineWidth = 6;
+        pen.beginPath();
+        pen.arc(0, -30, 29, 0, 2 * Math.PI);
+        pen.moveTo(-20, -10);
+        pen.lineTo(20, -50);
+        pen.stroke();
+      } else {
+        drawAccessory(pen, item);
+      }
+      button.append(icon, item);
+      button.setAttribute('aria-pressed', String(item === chosen));
+      button.onclick = () => {
+        chosen = item;
+        for (const option of wardrobe.children) option.setAttribute('aria-pressed', String(option === button));
+      };
+      wardrobe.append(button);
+    }
     const panels = [
+      ['dress', wardrobe, 'Pick an accessory, then tap a blob. None takes it off.'],
       ['add', shapeList, playHint],
       ['paint', moodList, 'Pick a face, then tap a blob. Auto restores reactions.'],
       ['paint-color', colorList, 'Pick a color or Original, then tap a blob.']

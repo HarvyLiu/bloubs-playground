@@ -1,4 +1,4 @@
-// Bloubs 1.5 — draw in the caller's Canvas 2D coordinate system.
+// Bloubs 1.6 — draw in the caller's Canvas 2D coordinate system.
 (() => {
   'use strict';
 
@@ -169,6 +169,93 @@
     ctx.fill();
   }
 
+  // Coordinates follow each silhouette's upper edge in its own 200-unit space.
+  const mounts = {
+    Orbit: [-36,-80,-.41], Loaf: [19,-68,.07], Tilt: [-26,-76,-.17],
+    Wedge: [0,-84,-.08], Dip: [-4,-88,-.17], Lump: [-27,-80,-.14],
+    Comet: [-21,-81,-.24], Twin: [29,-77,.14], Nova: [0,-91,.04],
+    Bloom: [-32,-84,-.1], Hex: [14,-88,.19], Gem: [0,-88,0],
+    Love: [-42,-80,-.21], Bolt: [0,-92,0], Bun: [-48,-92,-.24,.78],
+    Fin: [-18,-66,.06,.89], Kit: [0,-58,0,.88], Boo: [-23,-82,-.29],
+    Flutter: [-54,-71,-.26,.86], Royal: [0,-83,.02,.84], Pip: [-38,-57,-.28,.82],
+    Saucer: [-20,-67,-.24], Toast: [25,-81,.11], Flicker: [10,-88,.12,.84],
+    Flare: [0,-94,0], Tile: [21,-74,.04], Drum: [9,-86,.07],
+    Ramp: [-9,-80,-.06], Egg: [-14,-96,-.3], Pebble: [24,-79,.04],
+    Bean: [-24,-77,-.32], Crystal: [0,-96,0], Shield: [16,-80,.1],
+    Arch: [-18,-89,-.27], Leaf: [42,-80,-.09], Dome: [16,-69,.16]
+  };
+
+  const accessories = ['None', 'Sprout', 'Bow', 'Crown', 'Beanie', 'Daisy', 'Party', 'Cap'];
+  function drawAccessory(ctx, item) {
+    function fill(color, path) {
+      ctx.fillStyle = color;
+      ctx.fill(new Path2D(path));
+    }
+    function oval(color, x, y, rx, ry = rx, angle = 0) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, angle, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    function band(color, x, y, w, h) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, h / 2);
+      ctx.fill();
+    }
+    switch (item) {
+      case 'Sprout':
+        fill('#56dc74', 'M-3 4Q-5-14 1-31L7-30Q2-16 4 4Z');
+        fill('#42cd64', 'M2-18C-19-11-38-24-39-44C-18-47 2-39 2-18Z');
+        fill('#b7f447', 'M0-23C-1-44 14-54 37-54C37-31 20-21 0-23Z');
+        break;
+      case 'Bow':
+        fill('#ff3264', 'M0-5C-34-36-44-33-44-7C-44 20-35 22 0-2C35 22 44 20 44-7C44-33 34-36 0-5Z');
+        oval('#ff98b8', 0, -4, 12);
+        break;
+      case 'Crown':
+        fill('#ffcf35', 'M-31 5L-40-34Q-41-41-35-36L-17-22L-4-46Q0-52 4-46L17-22L35-36Q41-41 40-34L31 5Z');
+        band('#ff922b', -34, -3, 68, 11);
+        oval('#ff506f', 0, -18, 6);
+        break;
+      case 'Beanie':
+        oval('#fff2da', 0, -47, 13);
+        fill('#ee4c26','M-42-3C-42-62 42-62 42-3Z');
+        band('#ff8852', -47, -12, 94, 21);
+        band('#fff2da', 14, -6, 19, 9);
+        break;
+      case 'Daisy':
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3;
+          oval('#fffaf2', Math.cos(a)*18, -20 + Math.sin(a)*18, 14, 10, a);
+        }
+        oval('#ffb713', 0, -20, 13);
+        break;
+      case 'Party':
+        fill('#965aff','M-33 3L0-61L33 3Q0 12-33 3Z');
+        fill('#ff99d2','M-19-24L12-38L19-24L-29-5ZM-2 7L27-9L33 3Q18 8-2 7Z');
+        oval('#ffe03d', 0, -58, 10);
+        break;
+      case 'Cap':
+        oval('#6caeff', 0, -39, 7);
+        fill('#1668f9','M-44 4C-44-56 42-56 42 4Z');
+        fill('#4699ff','M-3-40Q29-33 23 2H42C42-24 22-41-3-40Z');
+        band('#80c6ff', -45, -4, 105, 12);
+        break;
+    }
+  }
+
+  function wear(ctx, shape, item) {
+    const [x, y, angle, size = 1] = mounts[shape];
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.scale(size, size);
+    if (item === 'Bow') ctx.translate(0, -5);
+    drawAccessory(ctx, item);
+    ctx.restore();
+  }
+
   function drawBlob(ctx, blob, blink = 1) {
     const { variant, x, y, radius, tilt, squash } = blob;
     const r = radius / 100;
@@ -178,6 +265,7 @@
     ctx.scale(r * (1 + squash), r * (1 - squash));
     ctx.fillStyle = variant.color;
     ctx.fill(variant.body);
+    if (blob.accessory && blob.accessory !== 'None') wear(ctx, variant.name, blob.accessory);
     ctx.clip(variant.body);
     const { lookX = 0, lookY = 0 } = blob;
     const [cx, cy, spacing, rotation] = variant.face;
@@ -218,15 +306,17 @@
 
 
   function draw(ctx, {
-    shape = 'Orbit', mood = 'Auto', x = ctx.canvas.width / 2, y = ctx.canvas.height / 2,
-    radius = Math.min(ctx.canvas.width, ctx.canvas.height) * .44,
+    shape = 'Orbit', mood = 'Auto', accessory = 'None',
+    x = ctx.canvas.width / 2, y = ctx.canvas.height * (accessory === 'None' ? .5 : .59),
+    radius = Math.min(ctx.canvas.width, ctx.canvas.height) * (accessory === 'None' ? .44 : .335),
     time = 0, tilt = 0, squash = 0, lookX = 0, lookY = 0, blink = 1, color
   } = {}) {
+    if (!accessories.includes(accessory)) throw new RangeError('Unknown accessory');
     const original = variants.find(item => item.name === shape);
     if (!original || !moods.includes(mood)) throw new RangeError('Unknown Bloub shape or expression');
     const variant = color ? { ...original, color } : original;
     drawBlob(ctx, {
-      variant, mood, x, y, radius, time, tilt,
+      variant, mood, accessory, x, y, radius, time, tilt,
       squash: clamp(squash, -.05, .05),
       lookX: clamp(lookX, -20, 20), lookY: clamp(lookY, -17, 17)
     }, clamp(blink, .08, 1));
@@ -234,6 +324,6 @@
 
   window.Bloubs = Object.freeze({
     shapes: Object.freeze(variants.map(item => item.name)),
-    moods: Object.freeze(moods), draw
+    moods: Object.freeze(moods), accessories: Object.freeze(accessories), draw
   });
 })();

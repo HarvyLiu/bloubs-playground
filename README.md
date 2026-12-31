@@ -6,7 +6,7 @@ Toss little two-eyed characters around, give them a face, and take one home as a
 
 **[Open the playground](https://bloubs-playground.vercel.app/playground.html)** · **[Browse all 36 shapes](https://bloubs-playground.vercel.app/)** · **[Download the collection](https://github.com/HarvyLiu/bloubs-playground/releases/latest)**
 
-[![Twelve colorful Bloubs floating above the expression picker, including a winking Tilt and an eager Nova](screenshots/playground.png)](https://bloubs-playground.vercel.app/playground.html)
+[![Twelve colorful Bloubs floating above the accessory picker, including Kit in a beanie and Boo with a bow](screenshots/playground.png)](https://bloubs-playground.vercel.app/playground.html)
 
 </div>
 
@@ -26,6 +26,12 @@ Try adding **Boo** from **Shapes**. Pick **Sleepy** under **Expressions**, then 
 | Paint a moving target | Choose **Pause** first. You can still drag, recolor, and change faces. |
 | Bring back spontaneous reactions | Pick **Expressions → Auto** and tap the character. |
 | Restore one character’s color | Pick **Colors → Original** and tap it. |
+
+## Dress up a Bloub
+
+Choose **Accessories**, pick a piece, and tap a Bloub. Try a sprout on Orbit, a beanie on Kit, or a crown on Loaf. Bow, Daisy, Party, and Cap round out the set. Each character wears one item at a time. Choose **None** and tap to remove it.
+
+Pick an accessory in the asset library to include it in a transparent PNG. In JavaScript, pass `accessory: 'Sprout'` to `Bloubs.draw` or browse `Bloubs.accessories`.
 
 ## Make a sticker
 

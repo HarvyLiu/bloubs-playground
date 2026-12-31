@@ -19,6 +19,10 @@ Shapes in picker order are Orbit, Loaf, Tilt, Wedge, Dip, Lump, Comet, Twin, Nov
 
 Faces are Auto, Happy, Wink, Wow, Curious, Sleepy, Grumpy, Sad, Shy, Eager, Dizzy, Laugh, Focused, Sly, Shocked and Dreamy.
 
+## Dress a Bloub
+
+Choose one optional accessory from Sprout, Bow, Crown, Beanie, Daisy, Party or Cap. In the playground choose Accessories, then tap a Bloub. None removes the item. For custom PNGs use the catalog's Accessory menu or pass `accessory: 'Bow'` to `Bloubs.draw`. Leave the default position and radius for a square export with headroom. The 576 preset PNGs use None. When adding a new shape, give it a matching entry in `mounts` for local x, y, angle and optional scale.
+
 ## Draw or animate
 
 Copy [bloubs.js](assets/bloubs.js) into the target project. Load it once as a browser script. Use the exact case in `Bloubs.shapes` and `Bloubs.moods`. For example, with a square canvas and a loaded script:
