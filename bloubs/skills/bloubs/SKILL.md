@@ -17,7 +17,7 @@ For a static request, copy the matching transparent 512 × 512 PNG from `assets/
 
 Shapes in picker order are Orbit, Loaf, Tilt, Wedge, Dip, Lump, Comet, Twin, Nova, Bloom, Hex, Gem, Love, Bolt, Bun, Fin, Kit, Boo, Flutter, Royal, Pip, Saucer, Toast and Flicker.
 
-Faces are Auto, Happy, Wink, Wow, Curious, Sleepy, Grumpy, Sad, Love, Starry, Shy, Eager, Dizzy, Laugh, Focused, Sly, Shocked and Dreamy.
+Faces are Auto, Happy, Wink, Wow, Curious, Sleepy, Grumpy, Sad, Shy, Eager, Dizzy, Laugh, Focused, Sly, Shocked and Dreamy.
 
 ## Draw or animate
 
@@ -33,5 +33,5 @@ For animation, clear the canvas and redraw with `time` in seconds each frame. Us
 - Position with x and y in canvas coordinates. Set radius to about 44% of the shorter side, tilt in radians, and optionally override color with a CSS color.
 - Ease lookX within ±20 and lookY within ±17. Let the renderer project both eyes around the face. Blink briefly from 1 to 0.08 and back. Keep squash within ±0.05.
 - Respect reduced motion, stop loops when hidden or unmounted, and provide accessible names for meaningful characters.
-- For new shapes, extend a project copy of the variants array. Use smooth solid silhouettes near the origin in a roughly 200-unit square. Set face to [center X, center Y, eye separation, roll in radians]. Start with [0, 0, 44, 0]. Keep the capsule eyes dark on bright bodies and light on very dark bodies. Project the entire eye contour for every expression. Use rounded capsules, dots, and soft bends. Love and Starry use rounded heart and sparkle silhouettes. For narrow shapes, tune eyeScale and reach so eyes stay inside the body throughout a turn. Rotate the body separately from the face. Let the far eye narrow naturally as it turns. Reserve strong differences in eye size for expressions such as Curious. Keep the body flat and convey depth through gaze.
+- For new shapes, extend a project copy of the variants array. Use smooth solid silhouettes near the origin in a roughly 200-unit square. Set face to [center X, center Y, eye separation, roll in radians]. Start with [0, 0, 44, 0]. Keep the capsule eyes dark on bright bodies and light on very dark bodies. Project the entire eye contour for every expression. Use rounded capsules, dots, and soft bends. Keep eyes free of decorative symbols and cutouts. For narrow shapes, tune eyeScale and reach so eyes stay inside the body throughout a turn. Rotate the body separately from the face. Let the far eye narrow naturally as it turns. Reserve strong differences in eye size for expressions such as Curious. Keep the body flat and convey depth through gaze.
 - Check both small and large renders, extreme gaze directions, the transparent border and the requested interactions. Return the actual assets or integration with a preview.

@@ -1,4 +1,4 @@
-// Bloubs 1.3 — draw in the caller's Canvas 2D coordinate system.
+// Bloubs 1.4 — draw in the caller's Canvas 2D coordinate system.
 (() => {
   'use strict';
 
@@ -94,8 +94,6 @@
     Sleepy:  { width: 37, height: 13, lift: -6, bend: -1 },
     Grumpy:  { width: 20, height: 49, angle: .51 },
     Sad:     { width: 21, height: 36, angle: -.29, lift: -10, inset: 3 },
-    Love:    { inset: -2, lift: 2 },
-    Starry:  { inset: -2, lift: 3 },
     Shy:     { width: 18, height: 26, lift: -11, inset: 5, angle: .1 },
     Eager:   { width: 22, height: 56, lift: 6, angle: .12 },
     Dizzy:   { width: 23, height: 43, angle: .62, right: { angle: -.62 } },
@@ -117,16 +115,6 @@
     for (let i = 1; i < 10; i++) capsule.push([-sign, 0, sign * (1 - i / 5)]);
   }
 
-  // Point order starts on the right and travels clockwise for every contour.
-  const accents = { Love: [], Starry: [] };
-  for (let i = 0; i < capsule.length; i++) {
-    const t = i * 2 * Math.PI / capsule.length;
-    const r = 16 + 5 * Math.cos(4 * t);
-    accents.Starry.push([r * Math.cos(t), r * Math.sin(t)]);
-    accents.Love.push([19 * Math.cos(t) ** 3,
-      15 * Math.sin(t) - 6 * Math.cos(2*t) + 2 * Math.sin(3*t) + Math.cos(4*t) - 2]);
-  }
-
   function drawEye(ctx, mood, side, time = 0, blend = 1, project, orbit = false) {
     const pair = poses[mood];
     const eye = side > 0 && pair.right ? pair.right : pair;
@@ -140,16 +128,11 @@
     const horizontal = width > height;
     const cap = Math.min(width, height) / 2;
     const stem = Math.abs(height - width) / 2;
-    const accent = accents[mood];
-    const pulse = accent ? .96 + .07 * Math.cos(time * 7) : 1;
     ctx.beginPath();
     for (let i = 0; i < capsule.length; i++) {
       const [nx, ny, sign] = capsule[i];
       let x = nx * cap, y = ny * cap + sign * stem;
-      if (accent) {
-        x = accent[i][0] * pulse;
-        y = accent[i][1] * pulse;
-      } else if (horizontal) {
+      if (horizontal) {
         x = -y;
         y = nx * cap + (eye.bend ?? 0) * ((2 * x / width) ** 2 - .4);
       }

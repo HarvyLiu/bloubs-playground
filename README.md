@@ -33,7 +33,7 @@ The [asset library](https://bloubs-playground.vercel.app/) previews the same exp
 
 [![The Bloubs asset library showing all 24 labeled shapes with the Wink expression and export controls](screenshots/catalog.png)](https://bloubs-playground.vercel.app/)
 
-For the whole set, grab the [assets ZIP](https://github.com/HarvyLiu/bloubs-playground/releases/latest/download/bloubs-assets.zip). It includes **432 ready-made PNGs** at 512 × 512, one for each shape and face setting in the original palette. Find them by name, like [Kit winking](docs/png/kit/wink.png) or [Boo feeling curious](docs/png/boo/curious.png).
+For the whole set, grab the [assets ZIP](https://github.com/HarvyLiu/bloubs-playground/releases/latest/download/bloubs-assets.zip). It includes **384 ready-made PNGs** at 512 × 512, one for each shape and face setting in the original palette. Find them by name, like [Kit winking](docs/png/kit/wink.png) or [Boo feeling curious](docs/png/boo/curious.png).
 
 ## Use Bloubs in a project
 
