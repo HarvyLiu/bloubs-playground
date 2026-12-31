@@ -1,4 +1,4 @@
-// Bloubs 1.4 — draw in the caller's Canvas 2D coordinate system.
+// Bloubs 1.5 — draw in the caller's Canvas 2D coordinate system.
 (() => {
   'use strict';
 
@@ -77,7 +77,31 @@
     { name: 'Toast', color: '#ffad74', face: [-11, -10, 44, .19],
       body: new Path2D('M-73 37C-73 10-70 1-83-16C-114-57-65-84 0-84S114-57 83-16C70 1 73 10 73 37C73 77 67 82 0 82S-73 77-73 37Z') },
     { name: 'Flicker', color: '#ff5423', face: [6, 21, 42, -.12], reach: .5, eyeScale: .91,
-      body: new Path2D('M0 91C-65 91-95 29-69-26C-55-56-47-10-34-27C-23-42-24-70 3-91C28-110 15-73 42-48C105 10 79 91 0 91Z') }
+      body: new Path2D('M0 91C-65 91-95 29-69-26C-55-56-47-10-34-27C-23-42-24-70 3-91C28-110 15-73 42-48C105 10 79 91 0 91Z') },
+    { name: 'Flare', color: '#ff710e', face: [-6, 8, 40, -.12], eyeScale: .86, reach: .46,
+      body: new Path2D('M0-100C22-100 35-62 42-42C62-35 100-22 100 0S62 35 42 42C35 62 22 100 0 100S-35 62-42 42C-62 35-100 22-100 0S-62-35-42-42C-35-62-22-100 0-100Z') },
+    { name: 'Tile', color: '#995aff', face: [-17, 17, 40, -.09], eyeScale: .88,
+      body: roundedBox(156, 149, 24) },
+    { name: 'Drum', color: '#168dff', face: [-13, -7, 44, .06], eyeScale: .95,
+      body: new Path2D('M-74-63C-74-95 74-95 74-63V63C74 95-74 95-74 63Z') },
+    { name: 'Ramp', color: '#ff8645', face: [12, 11, 43, -.09], eyeScale: .92,
+      body: new Path2D('M-86 48L-54-61Q-48-81-26-81H26Q48-81 54-61L86 48Q95 78 64 78H-64Q-95 78-86 48Z') },
+    { name: 'Egg', color: '#ffe7ad', face: [15, -9, 43, -.19], eyeScale: .96,
+      body: new Path2D('M0-100C42-100 79-34 79 14C79 63 46 95 0 95S-79 63-79 14C-79-34-42-100 0-100Z') },
+    { name: 'Pebble', color: '#a97efe', face: [-11, 7, 45, .17],
+      body: new Path2D('M-93 1C-93-46-48-74 1-79C63-85 96-57 96-8C96 41 40 82-19 82C-70 82-93 45-93 1Z') },
+    { name: 'Bean', color: '#00c972', face: [-10, -16, 44, -.18], eyeScale: .92, reach: .57,
+      body: new Path2D('M-98 16C-98-35-56-83 9-83C67-83 100-39 100 13C100 58 73 80 43 80C11 80 10 48-19 48C-47 48-48 68-70 65C-88 62-98 42-98 16Z') },
+    { name: 'Crystal', color: '#67d7ff', face: [7, -10, 41, .1], eyeScale: .88,
+      body: softPolygon([[0,-106],[68,-52],[68,52],[0,106],[-68,52],[-68,-52]], .21) },
+    { name: 'Shield', color: '#ff426c', face: [-9, -15, 44, -.06], eyeScale: .96,
+      body: new Path2D('M-84-50Q-84-67-67-72Q0-92 67-72Q84-67 84-50C84 15 65 59 15 88Q0 97-15 88C-65 59-84 15-84-50Z') },
+    { name: 'Arch', color: '#ffb132', face: [12, 12, 43, -.14], eyeScale: .94,
+      body: new Path2D('M-69 68V-24A69 69 0 0 1 69-24V68Q69 92 45 92H-45Q-69 92-69 68Z') },
+    { name: 'Leaf', color: '#05bba8', face: [-7, 7, 42, .18], eyeScale: .91, reach: .53,
+      body: new Path2D('M-82 65C-87-36-41-87 65-82Q82-81 82-65C87 36 41 87-65 82Q-82 81-82 65Z') },
+    { name: 'Dome', color: '#f771bf', face: [-13, 13, 45, .09], eyeScale: .93,
+      body: new Path2D('M-100 39C-96-25-60-71 0-71S96-25 100 39Q102 64 76 64H-76Q-102 64-100 39Z') }
   ];
 
   function clamp(value, min, max) {

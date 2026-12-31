@@ -4,9 +4,9 @@
 
 Toss little two-eyed characters around, give them a face, and take one home as a transparent PNG.
 
-**[Open the playground](https://bloubs-playground.vercel.app/playground.html)** · **[Browse all 24 shapes](https://bloubs-playground.vercel.app/)** · **[Download the collection](https://github.com/HarvyLiu/bloubs-playground/releases/latest)**
+**[Open the playground](https://bloubs-playground.vercel.app/playground.html)** · **[Browse all 36 shapes](https://bloubs-playground.vercel.app/)** · **[Download the collection](https://github.com/HarvyLiu/bloubs-playground/releases/latest)**
 
-[![Twelve colorful Bloubs floating above the expression picker, including a winking Tilt and a starry-eyed Nova](screenshots/playground.png)](https://bloubs-playground.vercel.app/playground.html)
+[![Twelve colorful Bloubs floating above the expression picker, including a winking Tilt and an eager Nova](screenshots/playground.png)](https://bloubs-playground.vercel.app/playground.html)
 
 </div>
 
@@ -29,11 +29,11 @@ Try adding **Boo** from **Shapes**. Pick **Sleepy** under **Expressions**, then 
 
 ## Make a sticker
 
-The [asset library](https://bloubs-playground.vercel.app/) previews the same expression across all 24 shapes. Choose a face, color, and size, then click a character to download it. PNGs have transparent backgrounds and come in **256, 512, 1024, or 2048 px** squares.
+The [asset library](https://bloubs-playground.vercel.app/) previews the same expression across all 36 shapes. Choose a face, color, and size, then click a character to download it. PNGs have transparent backgrounds and come in **256, 512, 1024, or 2048 px** squares.
 
-[![The Bloubs asset library showing all 24 labeled shapes with the Wink expression and export controls](screenshots/catalog.png)](https://bloubs-playground.vercel.app/)
+[![The Bloubs asset library showing all 36 labeled shapes with the Wink expression and export controls](screenshots/catalog.png)](https://bloubs-playground.vercel.app/)
 
-For the whole set, grab the [assets ZIP](https://github.com/HarvyLiu/bloubs-playground/releases/latest/download/bloubs-assets.zip). It includes **384 ready-made PNGs** at 512 × 512, one for each shape and face setting in the original palette. Find them by name, like [Kit winking](docs/png/kit/wink.png) or [Boo feeling curious](docs/png/boo/curious.png).
+For the whole set, grab the [assets ZIP](https://github.com/HarvyLiu/bloubs-playground/releases/latest/download/bloubs-assets.zip). It includes **576 ready-made PNGs** at 512 × 512, one for each shape and face setting in the original palette. Find them by name, like [Kit winking](docs/png/kit/wink.png) or [Boo feeling curious](docs/png/boo/curious.png).
 
 ## Use Bloubs in a project
 
