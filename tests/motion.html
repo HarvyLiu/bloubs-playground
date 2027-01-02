@@ -45,6 +45,9 @@
   check(profileWidth('Twin', 36) > profileWidth('Twin', 0) + 3, 'Twin lobes');
   check(profileWidth('Toast', 0) < .5 * profileWidth('Twin', 0), 'Toast slice');
   check(profileWidth('Toast', -46) > profileWidth('Toast', 28), 'Toast crust');
+  const star = frame({ shape: 'Star' });
+  const tipRow = Math.floor(star.findIndex(pixel => pixel >>> 24 >= 128) / n);
+  check(star[tipRow * n + 75] >>> 24 >= 128, 'Star must have a centered upward tip');
   const cone = frame({ shape: 'Wedge' });
   const tipped = frame({ shape: 'Wedge', pitch: .42 });
   check(cone.some((v,i) => (v >>> 24) !== (tipped[i] >>> 24)), 'cone rim did not tip');

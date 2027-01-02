@@ -15,7 +15,7 @@ Resolve paths relative to this skill. Open [the catalog](assets/index.html) to p
 
 For a static request, copy the matching transparent 512 × 512 PNG from `assets/png/<shape>/<mood>.png` into the destination. Both names are lowercase, for example `assets/png/kit/wink.png`. Auto gives the resting face. Use the catalog for other sizes or custom body colors. Choose Color to update all previews and download the selected shape in that color. Original colors restores the family palette. In the playground, choose Colors, pick a swatch or edit the custom color, then tap individual blobs. Select Original and tap to restore one. Keep enough contrast for black eyes.
 
-Shapes in picker order are Orbit, Loaf, Tilt, Wedge, Dip, Lump, Comet, Twin, Nova, Bloom, Hex, Gem, Love, Bolt, Bun, Fin, Kit, Boo, Flutter, Royal, Pip, Saucer, Toast, Flicker, Flare, Tile, Drum, Ramp, Egg, Pebble, Bean, Crystal, Shield, Arch, Leaf, Dome, House, Star and Snowflake. Star has six rounded points. Keep Nova for a five-point star. For a square, clover, heart or sparkle, use Tile, Twin, Love or Flare respectively.
+Shapes in picker order are Orbit, Loaf, Tilt, Wedge, Dip, Lump, Comet, Twin, Nova, Bloom, Hex, Gem, Love, Bolt, Bun, Fin, Kit, Boo, Flutter, Royal, Pip, Saucer, Toast, Flicker, Flare, Tile, Drum, Ramp, Egg, Pebble, Bean, Crystal, Shield, Arch, Leaf, Dome, House, Star and Snowflake. Star has six rounded points with one pointing straight up at rest. Apply tilt only as part of a pose. Keep Nova for a five-point star. For a square, clover, heart or sparkle, use Tile, Twin, Love or Flare respectively.
 
 Faces are Auto, Happy, Wink, Wow, Curious, Sleepy, Grumpy, Sad, Shy, Eager, Dizzy, Laugh, Focused, Sly, Shocked and Dreamy.
 

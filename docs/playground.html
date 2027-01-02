@@ -164,9 +164,9 @@
       return path;
     }
 
-    function radialShape(tips, inner, outer, inset, rotation = 0) {
+    function radialShape(tips, inner, outer, inset) {
       const points = Array.from({length: tips * 2}, (_, i) => {
-        const angle = rotation + i * Math.PI / tips;
+        const angle = i * Math.PI / tips;
         const radius = i % 2 ? inner : outer;
         return [Math.sin(angle) * radius, -Math.cos(angle) * radius];
       });
@@ -264,7 +264,7 @@
       { name: 'House', color: '#ff8552', face: [-7, 10, 44, -.07], eyeScale: .91,
         body: new Path2D('M-82 49V-11Q-82-35-63-49L-24-79Q0-97 24-79L63-49Q82-35 82-11V49Q82 78 53 78H-53Q-82 78-82 49Z') },
       { name: 'Star', color: '#ffcc33', face: [6, 4, 43, .06], eyeScale: .91, reach: .55,
-        body: radialShape(6, 66, 116, .41, Math.PI / 6) },
+        body: radialShape(6, 66, 116, .41) },
       { name: 'Snowflake', color: '#94afcf', face: [0, 0, 40, 0], eyeScale: .79, reach: .36,
         body: snowflake() }
     ];
@@ -391,7 +391,7 @@
       Ramp: [-9,-80,-.06], Egg: [-14,-96,-.3], Pebble: [24,-79,.04],
       Bean: [-24,-77,-.32], Crystal: [0,-96,0], Shield: [16,-80,.1],
       Arch: [-18,-89,-.27], Leaf: [42,-80,-.09], Dome: [16,-69,.16],
-      House: [0,-85,0], Star: [-46,-89,-.12,.86], Snowflake: [0,-99,0,.78]
+      House: [0,-85,0], Star: [0,-100,0,.86], Snowflake: [0,-99,0,.78]
     };
 
     const accessories = ['None', 'Sprout', 'Bow', 'Crown', 'Beanie', 'Daisy', 'Party', 'Cap'];
@@ -468,7 +468,7 @@
       Ramp: [-58,-43,-0.52], Egg: [-59,-57,-0.56], Pebble: [65,-47,0.5],
       Bean: [69,-45,0.47], Crystal: [41,-74,0.6], Shield: [66,-58,0.47],
       Arch: [-61,-42,-.53], Leaf: [54,-46,0.54], Dome: [64,-36,0.5],
-      House: [62,-45,.53], Star: [-54,-61,-.49], Snowflake: [56,-36,.54]
+      House: [62,-45,.53], Star: [-70,-43,-.4], Snowflake: [56,-36,.54]
     };
 
     function accessoryMount(shape, item) {
@@ -909,7 +909,7 @@
       }
       const anchor = blobs[(blobs.length + 2) % blobs.length];
       const blob = makeBlob(index, width * (.22 + Math.random() * .56), height * (.24 + Math.random() * .49),
-        .72 + Math.random() * .25, (Math.random() - .5) * .5);
+        .72 + Math.random() * .25, variants[index].name === 'Star' ? 0 : (Math.random() - .5) * .5);
       if (paused) {
         // Keep new faces usable when the simulation is frozen.
         const gap = blob.radius * 1.15;
