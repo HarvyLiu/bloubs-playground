@@ -1,7 +1,7 @@
 {
   "name": "bloubs",
-  "version": "1.6.1",
-  "description": "Use 36 Bloub shapes, 16 face settings and seven optional accessories in artwork, interfaces and animations.",
+  "version": "1.9.1",
+  "description": "Use 39 Bloub shapes, 16 face settings and seven optional accessories in artwork, interfaces and animations.",
   "skills": "./skills/",
   "interface": {
     "displayName": "Bloubs",

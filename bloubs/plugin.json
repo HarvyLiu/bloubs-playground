@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bloubs",
-  "version": "1.6.1",
-  "description": "Use 36 Bloub shapes, 16 face settings and seven optional accessories in artwork, interfaces and animations.",
+  "version": "1.9.1",
+  "description": "Use 39 Bloub shapes, 16 face settings and seven optional accessories in artwork, interfaces and animations.",
   "extensions": {
     "com.openai": {
       "interface": {

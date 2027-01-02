@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bloubs · Turntable</title>
+<link rel="icon" href="favicon.png">
+<style>
+  * { box-sizing: border-box }
+  body { color-scheme:dark; background:#080808; color:#fafafa; font:16px system-ui; margin:auto; padding:4vw; max-width:1120px }
+  header, footer, label { display:flex; align-items:center; gap:16px; flex-wrap:wrap; justify-content:space-between }
+  h1 { font-size:clamp(32px,6vw,72px); letter-spacing:-.065em; margin:0 }
+  a { color:inherit; text-underline-offset:4px }
+  main { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:6vh 0; gap:2vw; touch-action:none; cursor:grab }
+  main:active { cursor:grabbing }
+  canvas { width:100%; height:auto; display:block }
+  select,button { background:#191919; padding:9px 16px; cursor:pointer; font:inherit; border:1px solid #333; border-radius:22px }
+  select { max-width:100%; padding:7px; margin:12px auto; display:block }
+  input { accent-color:#ff3195; width:100%; margin:0 }
+  label { flex:1; min-width:180px; gap:6px }
+  output { color:#bbb; font-variant-numeric:tabular-nums }
+  p { color:#aaa; margin-top:32px }
+  @media(max-width:540px){select {font-size:13px} main {margin:9vh 0} label {min-width:100%}}
+</style>
+<header><h1>Turntable</h1><a href="playground.html">Playground ↗</a></header>
+<main aria-label="Drag to rotate the three shapes together"></main>
+<footer>
+  <label>Turn <output id="angle"></output><input id="yaw" type="range" min="-180" max="180" value="32"></label>
+  <label>Tip <output id="slope"></output><input id="pitch" type="range" min="-30" max="30" value="-16"></label>
+  <button id="front">Face forward</button>
+</footer>
+<p>Drag sideways to turn all three. Choose a shape below its preview. The sphere, box and round bodies can also tip up and down.</p>
+<script src="bloubs.js"></script>
+<script>
+  const main = document.querySelector('main');
+  const yaw = document.querySelector('#yaw'), pitch = document.querySelector('#pitch');
+  const profiles = location.hash === '#profiles';
+  if (profiles) {
+    yaw.value = 90;
+    pitch.value = 0;
+  }
+  const names = profiles ? ['Flare','Twin','Toast'] : ['Wedge','Tile','Twin'];
+  const models = names.map((shape,i) => {
+    const item = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 600;
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', 'Shape ' + (i + 1));
+    for (const name of Bloubs.shapes) select.add(new Option(name, name));
+    select.value = shape;
+    item.append(canvas,select);
+    main.append(item);
+    return { select, ctx: canvas.getContext('2d') };
+  });
+  function draw() {
+    document.querySelector('#angle').value = yaw.value + '°';
+    document.querySelector('#slope').value = pitch.value + '°';
+    for (const {select,ctx} of models) {
+      ctx.clearRect(0,0,600,600);
+      Bloubs.draw(ctx, {shape:select.value, rest:1, yaw:yaw.value*Math.PI/180, pitch:pitch.value*Math.PI/180});
+    }
+  }
+  let start;
+  main.onpointerdown = e => {
+    if (e.target.closest('select') || !e.isPrimary) return;
+    main.setPointerCapture(e.pointerId);
+    start = { x:e.clientX, y:e.clientY, yaw:+yaw.value, pitch:+pitch.value };
+  };
+  main.onpointermove = e => {
+    if (!start || !main.hasPointerCapture(e.pointerId)) return;
+    yaw.value = start.yaw + (e.clientX-start.x)*480/main.clientWidth;
+    pitch.value = start.pitch + (e.clientY-start.y)*.35;
+    draw();
+  };
+  main.onlostpointercapture = () => start = null;
+  document.querySelector('#front').onclick = () => { yaw.value = pitch.value = 0; draw(); };
+  document.addEventListener('input',draw);
+  draw();
+</script>
+</html>

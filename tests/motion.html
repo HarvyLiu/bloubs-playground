@@ -1,0 +1,85 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bloubs motion checks</title>
+<pre id="report">Checking turns…</pre>
+<script src="../docs/bloubs.js"></script>
+<script>
+  const report = document.querySelector('#report');
+  const canvas = document.createElement('canvas');
+  const n = canvas.width = canvas.height = 150;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  function frame(opts) {
+    ctx.clearRect(0, 0, n, n);
+    Bloubs.draw(ctx, { color: '#fff', x: 75, y: 90, radius: 49, rest: .6, ...opts });
+    return new Uint32Array(ctx.getImageData(0, 0, n, n).data.buffer);
+  }
+  function check(ok, message) {
+    if (ok) return;
+    report.textContent = 'Failed ' + message;
+    throw Error(message);
+  }
+  function widthAt(shape, yaw) {
+    const pixels = frame({ shape, yaw });
+    let left = n, right = -1;
+    for (let i = 0; i < pixels.length; i++) {
+      if (pixels[i] >>> 24 < 128) continue;
+      left = Math.min(left, i % n);
+      right = Math.max(right, i % n);
+    }
+    return right - left + 1;
+  }
+  for (const shape of ['Orbit', 'Wedge', 'Dip', 'Dome', 'Egg', 'Drum', 'Ramp']) {
+    const front = widthAt(shape, 0);
+    for (const angle of [.55, Math.PI / 2, Math.PI]) {
+      check(Math.abs(widthAt(shape, angle) - front) <= 1, [shape, 'lost circular cross-section']);
+    }
+  }
+  const ratio = widthAt('Tile', Math.PI / 2) / widthAt('Tile', 0);
+  check(ratio > .35 && ratio < .6, 'Tile side thickness');
+  function profileWidth(shape, y) {
+    const pixels = frame({ shape, yaw: Math.PI / 2 });
+    const row = Math.round(90 + y * .49);
+    return pixels.slice(row * n, (row + 1) * n).filter(p => p >>> 24 >= 128).length;
+  }
+  check(profileWidth('Flare', 0) > 1.6 * profileWidth('Flare', 75), 'Flare tips');
+  check(profileWidth('Twin', 36) > profileWidth('Twin', 0) + 3, 'Twin lobes');
+  check(profileWidth('Toast', 0) < .5 * profileWidth('Twin', 0), 'Toast slice');
+  check(profileWidth('Toast', -46) > profileWidth('Toast', 28), 'Toast crust');
+  const cone = frame({ shape: 'Wedge' });
+  const tipped = frame({ shape: 'Wedge', pitch: .42 });
+  check(cone.some((v,i) => (v >>> 24) !== (tipped[i] >>> 24)), 'cone rim did not tip');
+  let poses = 0, fits = 0;
+  for (const shape of Bloubs.shapes) {
+    for (const mood of Bloubs.moods) {
+      for (const yaw of [-.5, 0, .5]) {
+        const pixels = frame({ shape, mood, yaw, lookX: Math.sign(yaw) * 20, lookY: -15 });
+        check(pixels.includes(0xff000000), [shape, mood, yaw, 'eyes missing']);
+        poses++;
+      }
+    }
+    for (let i = 0; i < 64; i++) {
+      const yaw = i * Math.PI / 32;
+      const base = frame({ shape, yaw });
+      check(base[90 * n + 75] >>> 24 === 255, [shape, i, 'hole at center']);
+      if (i === 32) check(!base.includes(0xff000000), [shape, 'eyes on back']);
+      for (const accessory of Bloubs.accessories.slice(1)) {
+        const dressed = frame({ shape, yaw, accessory });
+        let changed = 0, contact = false;
+        for (let j = 0; j < dressed.length; j++) {
+          if (dressed[j] === base[j]) continue;
+          changed++;
+          if (base[j] >>> 24) contact = true;
+          if (j < n || j >= n * (n - 1) || j % n === 0 || j % n === n - 1) {
+            check(false, [shape, accessory, i, 'clipped']);
+          }
+        }
+        // A pin can disappear around the far side.
+        check(contact || (i && changed <= 8 && ['Bow', 'Daisy'].includes(accessory)),
+          [shape, accessory, i, 'detached']);
+        fits++;
+      }
+    }
+  }
+  check(poses === 1872 && fits === 17472, 'unexpected catalog size');
+  report.textContent = 'Passed ' + poses + ' poses and ' + fits + ' accessory views.';
+</script>

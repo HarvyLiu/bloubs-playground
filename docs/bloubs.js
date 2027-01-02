@@ -1,4 +1,4 @@
-// Bloubs 1.6 — draw in the caller's Canvas 2D coordinate system.
+// Bloubs 1.9.1 — draw in the caller's Canvas 2D coordinate system.
 (() => {
   'use strict';
 
@@ -23,13 +23,31 @@
     return path;
   }
 
-  function radialShape(tips, inner, outer, inset) {
+  function radialShape(tips, inner, outer, inset, rotation = 0) {
     const points = Array.from({length: tips * 2}, (_, i) => {
-      const angle = i * Math.PI / tips;
+      const angle = rotation + i * Math.PI / tips;
       const radius = i % 2 ? inner : outer;
       return [Math.sin(angle) * radius, -Math.cos(angle) * radius];
     });
     return softPolygon(points, inset);
+  }
+
+  // Six rounded branches around a broad, uninterrupted face.
+  function snowflake() {
+    const path = roundedBox(115, 115, 57.5);
+    const arm = new Path2D();
+    arm.roundRect(-14, -102, 28, 69, 14);
+    for (const side of [-1, 1]) {
+      const branch = new Path2D();
+      branch.roundRect(-11, -46, 22, 57, 11);
+      const a = side * .79;
+      arm.addPath(branch, { a: Math.cos(a), b: Math.sin(a), c: -Math.sin(a), d: Math.cos(a), f: -55 });
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      path.addPath(arm, { a: Math.cos(a), b: Math.sin(a), c: -Math.sin(a), d: Math.cos(a) });
+    }
+    return path;
   }
 
   // Face position, separation and rotation are shared by both eyes.
@@ -39,7 +57,7 @@
     { name: 'Tilt', color: '#ff781c', face: [10, 12, 41, -.07], eyeScale: .91,
       body: new Path2D('M0-79C65-79 79-65 79 0S65 79 0 79S-79 65-79 0S-65-79 0-79Z') },
     { name: 'Wedge', color: '#ff3195', face: [6, -5, 39, .04], reach: .47, eyeScale: .81,
-      body: new Path2D('M0-91C17-91 29-73 44-49L80 10C105 51 93 66 59 76C25 86-25 86-59 76C-93 66-105 51-80 10L-44-49C-29-73-17-91 0-91Z') },
+      body: new Path2D('M0-91C16-91 25-74 39-50L85 30C103 62 94 79 59 79H-59C-94 79-103 62-85 30L-39-50C-25-74-16-91 0-91Z') },
     { name: 'Dip', color: '#168dff', face: [-8, 17, 43, -.09],
       body: new Path2D('M-5-97C2-99 9-91 17-83L57-42C72-26 80-8 80 12A80 80 0 0 1-80 12C-80-8-72-26-57-42L-17-87Q-10-96-5-97Z') },
     { name: 'Lump', color: '#ffac08', face: [-9, 13, 42, 0],
@@ -47,15 +65,15 @@
     { name: 'Comet', color: '#ff394d', face: [16, -12, 46, -.24],
       body: new Path2D('M-82 3C-82-47-47-85 0-85S82-47 82 3C82 74 75 79 0 79S-82 74-82 3Z') },
     { name: 'Twin', color: '#21c2c0', face: [-12, 8, 45, .16],
-      body: new Path2D('M-7-73Q0-69 7-73C65-98 105-41 84 1C104 48 55 97 8 75Q0 71-8 75C-61 96-103 49-84 1C-103-48-58-96-7-73Z') },
+      body: new Path2D('M0-73C47-103 103-47 73 0C103 47 47 103 0 73C-47 103-103 47-73 0C-103-47-47-103 0-73Z') },
     { name: 'Nova', color: '#ffe334', face: [-9, 7, 42, .14], eyeScale: .89,
       body: new Path2D('M0-100C20-100 29-58 40-52C52-45 97-52 101-31C106-11 69 5 65 19C61 32 81 71 62 83C44 95 17 65 0 65S-44 95-62 83C-81 71-61 32-65 19C-69 5-106-11-101-31C-97-52-52-45-40-52C-29-58-20-100 0-100Z') },
     { name: 'Bloom', color: '#ff67d8', face: [14, -9, 45, -.2],
       body: new Path2D('M0-74C30-103 77-79 75-42C111-26 110 25 75 42C76 80 29 103 0 74C-29 103-76 80-75 42C-110 25-111-26-75-42C-77-79-30-103 0-74Z') },
-    { name: 'Hex', color: '#a4ed24', face: [-14, 12, 44, -.18], body: radialShape(3, 99, 99, .34) },
+    { name: 'Hex', color: '#a4ed24', face: [-14, 12, 44, -.18], body: radialShape(3, 102, 102, .22) },
     { name: 'Gem', color: '#50dcff', face: [9, -9, 42, .19], eyeScale: .92, body: radialShape(2, 111, 111, .36) },
     { name: 'Love', color: '#ff235f', face: [8, -11, 45, -.17],
-      body: new Path2D('M0 87C-21 87-96 24-96-29C-96-78-46-98-9-70Q0-63 9-70C46-98 96-78 96-29C96 24 21 87 0 87Z') },
+      body: new Path2D('M0 84C-13 84-23 74-43 55C-74 26-95 6-95-27C-95-75-40-99 0-65C40-99 95-75 95-27C95 6 74 26 43 55C23 74 13 84 0 84Z') },
     { name: 'Bolt', color: '#735aff', face: [-6, -4, 41, .12], eyeScale: .87, reach: .52,
       body: new Path2D('M0-97Q43-97 43-58Q43-43 58-43C111-43 111 43 58 43Q43 43 43 58C43 111-43 111-43 58Q-43 43-58 43C-111 43-111-43-58-43Q-43-43-43-58Q-43-97 0-97Z') },
     { name: 'Bun', color: '#ff9962', face: [8, 17, 44, -.13],
@@ -81,7 +99,7 @@
     { name: 'Flare', color: '#ff710e', face: [-6, 8, 40, -.12], eyeScale: .86, reach: .46,
       body: new Path2D('M0-100C22-100 35-62 42-42C62-35 100-22 100 0S62 35 42 42C35 62 22 100 0 100S-35 62-42 42C-62 35-100 22-100 0S-62-35-42-42C-35-62-22-100 0-100Z') },
     { name: 'Tile', color: '#995aff', face: [-17, 17, 40, -.09], eyeScale: .88,
-      body: roundedBox(156, 149, 24) },
+      body: roundedBox(158, 158, 16) },
     { name: 'Drum', color: '#168dff', face: [-13, -7, 44, .06], eyeScale: .95,
       body: new Path2D('M-74-63C-74-95 74-95 74-63V63C74 95-74 95-74 63Z') },
     { name: 'Ramp', color: '#ff8645', face: [12, 11, 43, -.09], eyeScale: .92,
@@ -101,7 +119,13 @@
     { name: 'Leaf', color: '#05bba8', face: [-7, 7, 42, .18], eyeScale: .91, reach: .53,
       body: new Path2D('M-82 65C-87-36-41-87 65-82Q82-81 82-65C87 36 41 87-65 82Q-82 81-82 65Z') },
     { name: 'Dome', color: '#f771bf', face: [-13, 13, 45, .09], eyeScale: .93,
-      body: new Path2D('M-100 39C-96-25-60-71 0-71S96-25 100 39Q102 64 76 64H-76Q-102 64-100 39Z') }
+      body: new Path2D('M-100 39C-96-25-60-71 0-71S96-25 100 39Q102 64 76 64H-76Q-102 64-100 39Z') },
+    { name: 'House', color: '#ff8552', face: [-7, 10, 44, -.07], eyeScale: .91,
+      body: new Path2D('M-82 49V-11Q-82-35-63-49L-24-79Q0-97 24-79L63-49Q82-35 82-11V49Q82 78 53 78H-53Q-82 78-82 49Z') },
+    { name: 'Star', color: '#ffcc33', face: [6, 4, 43, .06], eyeScale: .91, reach: .55,
+      body: radialShape(6, 66, 116, .41, Math.PI / 6) },
+    { name: 'Snowflake', color: '#94afcf', face: [0, 0, 40, 0], eyeScale: .79, reach: .36,
+      body: snowflake() }
   ];
 
   function clamp(value, min, max) {
@@ -174,15 +198,16 @@
     Orbit: [-36,-80,-.41], Loaf: [19,-68,.07], Tilt: [-26,-76,-.17],
     Wedge: [0,-84,-.08], Dip: [-4,-88,-.17], Lump: [-27,-80,-.14],
     Comet: [-21,-81,-.24], Twin: [29,-77,.14], Nova: [0,-91,.04],
-    Bloom: [-32,-84,-.1], Hex: [14,-88,.19], Gem: [0,-88,0],
+    Bloom: [-32,-84,-.1], Hex: [14,-92,.25], Gem: [0,-88,0],
     Love: [-42,-80,-.21], Bolt: [0,-92,0], Bun: [-48,-92,-.24,.78],
     Fin: [-18,-66,.06,.89], Kit: [0,-58,0,.88], Boo: [-23,-82,-.29],
     Flutter: [-54,-71,-.26,.86], Royal: [0,-83,.02,.84], Pip: [-38,-57,-.28,.82],
     Saucer: [-20,-67,-.24], Toast: [25,-81,.11], Flicker: [10,-88,.12,.84],
-    Flare: [0,-94,0], Tile: [21,-74,.04], Drum: [9,-86,.07],
+    Flare: [0,-94,0], Tile: [21,-78,.04], Drum: [9,-86,.07],
     Ramp: [-9,-80,-.06], Egg: [-14,-96,-.3], Pebble: [24,-79,.04],
     Bean: [-24,-77,-.32], Crystal: [0,-96,0], Shield: [16,-80,.1],
-    Arch: [-18,-89,-.27], Leaf: [42,-80,-.09], Dome: [16,-69,.16]
+    Arch: [-18,-89,-.27], Leaf: [42,-80,-.09], Dome: [16,-69,.16],
+    House: [0,-85,0], Star: [-46,-89,-.12,.86], Snowflake: [0,-99,0,.78]
   };
 
   const accessories = ['None', 'Sprout', 'Bow', 'Crown', 'Beanie', 'Daisy', 'Party', 'Cap'];
@@ -258,29 +283,275 @@
     Flare: [59,-42,.52], Tile: [64,-46,.49], Drum: [66,-49,0.5],
     Ramp: [-58,-43,-0.52], Egg: [-59,-57,-0.56], Pebble: [65,-47,0.5],
     Bean: [69,-45,0.47], Crystal: [41,-74,0.6], Shield: [66,-58,0.47],
-    Arch: [-61,-42,-.53], Leaf: [54,-46,0.54], Dome: [64,-36,0.5]
+    Arch: [-61,-42,-.53], Leaf: [54,-46,0.54], Dome: [64,-36,0.5],
+    House: [62,-45,.53], Star: [-54,-61,-.49], Snowflake: [56,-36,.54]
   };
 
   function accessoryMount(shape, item) {
     if (item === 'Bow' || item === 'Daisy') {
-      const small = ['Crystal', 'Gem', 'Nova', 'Wedge', 'Flare'].includes(shape);
+      const small = ['Crystal', 'Gem', 'Nova', 'Wedge', 'Flare', 'Star', 'Snowflake'].includes(shape);
       return [...pins[shape], (item === 'Bow' ? .73 : .82) * (small ? .84 : 1)];
     }
     const [x, y, angle, size = 1] = mounts[shape];
     if (item === 'Beanie' || item === 'Cap') {
       const depth = { Orbit: 9, Loaf: 1, Fin: 1, Kit: 2, Pip: 8, Saucer: 3, Bean: 8, Shield: 6,
-        Wedge: 19, Nova: 20, Gem: 19, Dip: 19, Crystal: 20, Flare: 21, Royal: 17, Flicker: 17 }[shape] ?? 11;
+        Wedge: 19, Nova: 20, Gem: 19, Dip: 19, Crystal: 20, Flare: 21, Royal: 17, Flicker: 17, Star: 20, Snowflake: 19 }[shape] ?? 11;
       return [x, y + depth, angle, size * (depth < 5 ? 1.08 : 1.28)];
     }
     if (item === 'Sprout') return [x, y, angle, size];
     return [x, y + (shape === 'Loaf' || shape === 'Fin' ? 1 : 5), angle, size];
   }
 
-  function wear(ctx, shape, item) {
+  // Inflate the outline into a symmetric solid. A row can contain several
+  // separate sections (ears, petals or branches), each with its own depth.
+  const solids = new WeakMap();
+  const halfDepth = {
+    Tile: 35, Tilt: 52, Loaf: 65, Twin: 53, Hex: 35, Love: 46, Toast: 21,
+    Pebble: 65, Kit: 57, Bun: 56, Pip: 64, House: 38, Star: 35,
+    Snowflake: 24, Flare: 55, Nova: 46, Bloom: 48, Flutter: 47, Bolt: 44
+  };
+  const grid = 224, origin = grid / 2;
+  function solidFor(variant) {
+    const cached = solids.get(variant.body);
+    if (cached) return cached;
+    const canvas = typeof OffscreenCanvas === 'function'
+      ? new OffscreenCanvas(grid, grid) : document.createElement('canvas');
+    canvas.width = canvas.height = grid;
+    const pen = canvas.getContext('2d', { willReadFrequently: true });
+    pen.translate(origin, origin);
+    pen.fill(variant.body);
+    const mask = pen.getImageData(0, 0, grid, grid).data;
+    const z = new Float32Array(grid * grid);
+    // Two distance sweeps give each point its clearance from the nearest rim.
+    for (let i = 0; i < z.length; i++) {
+      const alpha = mask[i * 4 + 3] / 255;
+      z[i] = alpha < 1 ? alpha : 256;
+    }
+    for (const step of [1, -1]) {
+      const up = step * grid;
+      for (let i = step > 0 ? grid : z.length - grid - 1; i >= grid && i < z.length - grid; i += step) {
+        if (z[i] > 1) z[i] = Math.min(z[i], z[i-step]+1, z[i-up]+1,
+          z[i-up-step]+Math.SQRT2, z[i-up+step]+Math.SQRT2);
+      }
+    }
+    const depth = halfDepth[variant.name] ?? 56;
+    // Only the slice has broad, parallel faces and a short edge radius.
+    const slice = variant.name === 'Toast';
+    const rounding = slice ? 9 : depth;
+    const bands = [];
+    let previous = [];
+    for (let row = 0; row < grid; row++) {
+      const spans = [];
+      const base = row * grid;
+      for (let col = 0; col < grid; col++) {
+        if (!z[base + col]) continue;
+        const start = col;
+        while (z[base + col + 1]) col++;
+        const left = start + 1 - z[base + start] - origin;
+        const right = col + z[base + col] - origin;
+        const y = row + .5 - origin;
+        let thickness = depth;
+        if (variant.name === 'Flare') {
+          // A plump center with two soft, tapering tips.
+          const t = y / 100;
+          thickness *= Math.sqrt(Math.max(0, 1 - t*t)) * (.76 + .24 * Math.exp(-6*t*t));
+        } else if (variant.name === 'Twin') {
+          // Each pair of petals shares a rounded shoulder in profile.
+          const t = (Math.hypot(y, 22) - 42) / 42;
+          thickness *= Math.sqrt(Math.max(0, 1 - t*t));
+        } else if (slice) {
+          thickness += 3 * Math.exp(-(((y + 46) / 25) ** 2));
+        }
+        const points = [left, 0];
+        for (let j = start; j <= col; j++) {
+          const i = base + j;
+          const d = Math.min(1, Math.max(0, z[i] - .5) / rounding);
+          const x = j + .5 - origin;
+          // A rounded bevel transitions to a gently domed central face.
+          const bevel = Math.sqrt(d * (2 - d));
+          if (slice) {
+            z[i] = thickness - rounding * (1 - bevel);
+          } else if (variant.name === 'Flare' || variant.name === 'Twin') {
+            // Ease into each lobe before the central notch splits the row.
+            let u = (2*x - left - right) / (right - left);
+            if (variant.name === 'Twin' && left < 0 && right > 0) {
+              const mix = clamp((Math.abs(y) - 36) / 37, 0, 1);
+              const center = 34 * mix * mix * (3 - 2 * mix);
+              u = (Math.abs(x) - center) / (right - center);
+            }
+            z[i] = thickness * Math.sqrt(Math.max(0, 1 - u*u));
+          } else {
+            z[i] = depth * bevel * (1 - .000015 * (x*x + y*y));
+          }
+          if ((j - start) % 2 === 0 || j === col) points.push(x, z[i]);
+        }
+        points.push(right, 0);
+        spans.push(new Float32Array(points));
+      }
+      if (spans.length !== previous.length) {
+        previous = spans.map(() => ({ y: row - origin, sections: [] }));
+        bands.push(...previous);
+      }
+      for (let i = 0; i < spans.length; i++) previous[i].sections.push(spans[i]);
+    }
+    const solid = { bands, z };
+    solids.set(variant.body, solid);
+    return solid;
+  }
+
+  function surfaceZ(solid, x, y) {
+    if (!solid) return Math.sqrt(Math.max(0, 89*89 - x*x - y*y));
+    const u = clamp(x + origin - .5, 0, grid - 2);
+    const v = clamp(y + origin - .5, 0, grid - 2);
+    const i = Math.floor(v) * grid + Math.floor(u);
+    const fx = u % 1, fy = v % 1;
+    const z = solid.z;
+    return (z[i]*(1-fx) + z[i+1]*fx)*(1-fy) + (z[i+grid]*(1-fx) + z[i+grid+1]*fx)*fy;
+  }
+
+  // Solids of revolution have a circular cross-section at every height.
+  // Revolve the original profile about Y, so yaw never flattens a cone.
+  const roundBodies = new Set(['Wedge', 'Dip', 'Egg', 'Drum', 'Dome', 'Ramp']);
+  const ringsByBody = new WeakMap();
+  function ringsFor(variant) {
+    if (ringsByBody.has(variant.body)) return ringsByBody.get(variant.body);
+    const radii = new Float32Array(grid);
+    for (const band of solidFor(variant).bands) {
+      band.sections.forEach((points, i) => {
+        radii[band.y + origin + i] = (points[points.length - 2] - points[0]) * .5;
+      });
+    }
+    const rings = [];
+    for (let i = 0; i < grid; i++) {
+      if (!radii[i]) continue;
+      const r = (radii[i - 1] + 2 * radii[i] + radii[i + 1]) / 4;
+      rings.push({ y: i + .5 - origin, r });
+    }
+    ringsByBody.set(variant.body, rings);
+    return rings;
+  }
+
+  function ringRadius(rings, y) {
+    const t = clamp(y - rings[0].y, 0, rings.length - 1);
+    const i = Math.floor(t);
+    return rings[i].r + (t - i) * (rings[Math.ceil(t)].r - rings[i].r);
+  }
+
+  // The projected rings are ellipses. Find their outer support points,
+  // including the near and far arcs of the rim at the base of a cone.
+  function turnedProfile({ rings, cp, sp }) {
+    const path = new Path2D();
+    for (let i = 0; i < 128; i++) {
+      const a = i * Math.PI / 64;
+      const u = Math.cos(a), v = Math.sin(a);
+      const extent = Math.hypot(u, v * sp);
+      let best = -Infinity, rim;
+      for (const ring of rings) {
+        const support = ring.y * cp * v + ring.r * extent;
+        if (support > best) { rim = ring; best = support; }
+      }
+      path.lineTo(rim.r * u / extent, rim.y * cp + rim.r * v * sp * sp / extent);
+    }
+    path.closePath();
+    return path;
+  }
+
+  // Project the eight corners of the core, then add the spherical corner
+  // radius. This gives the exact outline of an unlit rounded cuboid.
+  function turnedBox({ c, s, cp, sp }) {
+    const points = [];
+    for (const x of [-63, 63]) for (const y of [-63, 63]) for (const z of [-19, 19]) {
+      points.push([x*c + z*s, y*cp + (z*c - x*s)*sp]);
+    }
+    points.sort((a,b) => a[0] - b[0] || a[1] - b[1]);
+    function chain(list) {
+      const out = [];
+      for (const p of list) {
+        while (out.length >= 2) {
+          const a = out[out.length - 2], b = out[out.length - 1];
+          if ((b[0]-a[0])*(p[1]-a[1]) > (b[1]-a[1])*(p[0]-a[0])) break;
+          out.pop();
+        }
+        out.push(p);
+      }
+      out.pop();
+      return out;
+    }
+    const hull = chain(points).concat(chain(points.reverse()));
+    const path = new Path2D();
+    const normal = (a,b) => Math.atan2(a[0]-b[0], b[1]-a[1]);
+    for (let i = 0; i < hull.length; i++) {
+      const p = hull[i], prev = hull[(i+hull.length-1)%hull.length], next = hull[(i+1)%hull.length];
+      path.arc(p[0], p[1], 16, normal(prev,p), normal(p,next));
+    }
+    path.closePath();
+    return path;
+  }
+
+  function turnPose(variant, yaw, pitch) {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const sphere = variant.name === 'Orbit';
+    const round = roundBodies.has(variant.name);
+    const box = variant.name === 'Tile';
+    const rings = round && (pitch || c !== 1) ? ringsFor(variant) : null;
+    const solid = sphere || round || box || c === 1 ? null : solidFor(variant);
+    const p = round || sphere || box ? clamp(pitch, -.55, .55) : 0;
+    return { c, s, solid, rings, box, cp: Math.cos(p), sp: Math.sin(p) };
+  }
+
+  // Orthographic yaw: X = x cos(yaw) + z sin(yaw). Each section spans
+  // both the near and far surfaces. Their union gives a solid flat fill.
+  function silhouette(variant, pose) {
+    const { solid, c, s } = pose;
+    if (pose.box && (pose.sp || c !== 1)) return turnedBox(pose);
+    if (pose.rings && Math.abs(pose.sp) > .001) return turnedProfile(pose);
+    if (!solid) return variant.body;
+    if (solid.lastCos === c) return solid.outline;
+    const body = new Path2D();
+    const sin = Math.abs(s);
+    for (const { y, sections } of solid.bands) {
+      const right = [];
+      for (let i = 0; i < sections.length; i++) {
+        const points = sections[i];
+        let lo = Infinity, hi = -Infinity;
+        for (let j = 0; j < points.length; j += 2) {
+          const x = points[j] * c, r = points[j+1] * sin;
+          if (x-r < lo) lo = x-r;
+          if (x+r > hi) hi = x+r;
+        }
+        if (i === 0) body.moveTo(lo, y);
+        body.lineTo(lo, y + .5 + i);
+        if (i === sections.length - 1) body.lineTo(lo, y + i + 1);
+        right.push(hi);
+      }
+      body.lineTo(right[right.length-1], y + right.length);
+      for (let i = right.length - 1; i >= 0; i--) body.lineTo(right[i], y + i + .5);
+      body.lineTo(right[0], y);
+      body.closePath();
+    }
+    solid.lastCos = c;
+    solid.outline = body;
+    return body;
+  }
+
+  function wear(ctx, shape, item, pose) {
     const [x, y, angle, size] = accessoryMount(shape, item);
+    const { c, s, solid } = pose;
+    const pin = item === 'Bow' || item === 'Daisy';
     ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
+    if (pin) {
+      // The pin follows the temple and disappears around the far side.
+      const facing = c - Math.sign(x) * s * .9;
+      const visible = clamp(Math.min(facing, c + .38) / .38, 0, 1);
+      const z = pose.box ? 35 : pose.rings ? Math.sqrt(Math.max(0, ringRadius(pose.rings, y) ** 2 - x*x))
+        : surfaceZ(solid, x, y);
+      ctx.translate(x * c + z * s, y * pose.cp + (z * c - x * s) * pose.sp);
+      ctx.scale(visible, Math.min(1, visible * 2));
+    } else {
+      ctx.translate(x * c, y * pose.cp - x * s * pose.sp);
+      ctx.scale(Math.hypot(c, s * .84), 1);
+    }
+    ctx.rotate(angle * c);
     ctx.scale(size, size);
     if (item === 'Bow') ctx.translate(0, 4);
     if (item === 'Daisy') ctx.translate(0, 20);
@@ -296,9 +567,15 @@
     ctx.rotate(tilt);
     ctx.scale(r * (1 + squash), r * (1 - squash));
     ctx.fillStyle = variant.color;
-    ctx.fill(variant.body);
-    if (blob.accessory && blob.accessory !== 'None') wear(ctx, variant.name, blob.accessory);
-    ctx.clip(variant.body);
+    const pose = turnPose(variant, blob.yaw ?? 0, blob.pitch ?? 0);
+    const body = silhouette(variant, pose);
+    ctx.fill(body);
+    if (blob.accessory && blob.accessory !== 'None') wear(ctx, variant.name, blob.accessory, pose);
+    if (pose.c < -.58 || ((pose.solid || pose.box) && pose.c <= 0)) {
+      ctx.restore();
+      return;
+    }
+    ctx.clip(body);
     const { lookX = 0, lookY = 0 } = blob;
     const [cx, cy, spacing, rotation] = variant.face;
     const { mood, time } = blob;
@@ -308,7 +585,8 @@
     // Rotate a spherical face patch toward the gaze vector without introducing extra roll.
     const orbit = variant.name === 'Orbit';
     const reach = variant.reach ?? (orbit ? .84 : .79);
-    const gx = cx + lookX * reach, gy = cy + lookY * reach + giggle;
+    const rest = blob.rest ?? 0;
+    const gx = cx * (1 - rest) + lookX * reach, gy = cy * (1 - rest * (orbit ? 1 : .35)) + lookY * reach + giggle;
     const surface = orbit ? 89 : 103;
     const distance = Math.hypot(gx, gy) || 1;
     const ax = gx / distance, ay = gy / distance;
@@ -316,10 +594,11 @@
     const dx = ax * Math.sin(turn), dy = ay * Math.sin(turn);
     const loss = 1 - Math.cos(turn);
     const xx = 1 - ax * ax * loss, yy = 1 - ay * ay * loss, xy = -ax * ay * loss;
-    const roll = rotation + sway;
+    const roll = rotation * (1 - rest) + sway;
     const cos = Math.cos(roll), sin = Math.sin(roll);
     const scale = variant.eyeScale ?? 1;
     const separation = Math.max(spacing, 44 * scale);
+    const yaw = Math.atan2(pose.s, pose.c);
     const pigment = ctx.fillStyle;
     const rgb = /^#[0-9a-f]{6}$/i.test(pigment) ? parseInt(pigment.slice(1), 16) : 0xffffff;
     const lightness = .2126 * (rgb >> 16) + .7152 * ((rgb >> 8) & 255) + .0722 * (rgb & 255);
@@ -330,7 +609,25 @@
         const u = anchor + ex * scale, v = ey * scale * blink;
         const x = u * cos - v * sin, y = u * sin + v * cos;
         const depth = Math.sqrt(surface ** 2 - x * x - y * y);
-        ctx.lineTo(xx * x + xy * y + dx * depth, xy * x + yy * y + dy * depth);
+        const px = xx * x + xy * y + dx * depth;
+        const py = xy * x + yy * y + dy * depth;
+        if (pose.c === 1 && !pose.sp) {
+          ctx.lineTo(px, py);
+          return;
+        }
+        if (pose.box) {
+          ctx.lineTo(px * pose.c + 35 * pose.s, py * pose.cp + (35 * pose.c - px * pose.s) * pose.sp);
+        } else if (pose.rings || orbit) {
+          const radius = orbit ? Math.sqrt(Math.max(1, 89*89 - py*py)) : ringRadius(pose.rings, py);
+          const longitude = Math.asin(clamp(px / radius, -1, 1)) + yaw;
+          const angle = clamp(longitude, -Math.PI / 2, Math.PI / 2);
+          ctx.lineTo(radius * Math.sin(angle), py * pose.cp + radius * Math.cos(angle) * pose.sp);
+        } else {
+          const z = surfaceZ(pose.solid, px, py);
+          const projected = px * pose.c + z * pose.s;
+          const exposure = clamp(pose.c / .32, 0, 1);
+          ctx.lineTo(projected * exposure + Math.sign(pose.s) * (halfDepth[variant.name] ?? 56) * (1 - exposure), py);
+        }
       }, orbit);
     }
     ctx.restore();
@@ -341,14 +638,14 @@
     shape = 'Orbit', mood = 'Auto', accessory = 'None',
     x = ctx.canvas.width / 2, y = ctx.canvas.height * (accessory === 'None' ? .5 : .59),
     radius = Math.min(ctx.canvas.width, ctx.canvas.height) * (accessory === 'None' ? .44 : .335),
-    time = 0, tilt = 0, squash = 0, lookX = 0, lookY = 0, blink = 1, color
+    time = 0, tilt = 0, yaw = 0, pitch = 0, rest = 0, squash = 0, lookX = 0, lookY = 0, blink = 1, color
   } = {}) {
     if (!accessories.includes(accessory)) throw new RangeError('Unknown accessory');
     const original = variants.find(item => item.name === shape);
     if (!original || !moods.includes(mood)) throw new RangeError('Unknown Bloub shape or expression');
     const variant = color ? { ...original, color } : original;
     drawBlob(ctx, {
-      variant, mood, accessory, x, y, radius, time, tilt,
+      variant, mood, accessory, x, y, radius, time, tilt, yaw, pitch, rest: clamp(rest, 0, 1),
       squash: clamp(squash, -.05, .05),
       lookX: clamp(lookX, -20, 20), lookY: clamp(lookY, -17, 17)
     }, clamp(blink, .08, 1));

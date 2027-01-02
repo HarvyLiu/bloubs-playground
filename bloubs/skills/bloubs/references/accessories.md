@@ -21,6 +21,6 @@ Use a simple silhouette, rounded ends and two or three solid colors. Let a singl
 
 Use `Bloubs.draw(ctx, { shape: 'Bun', accessory: 'Bow' })` for the ear example. Use `None` for a bare Bloub.
 
-In `assets/bloubs.js` and the standalone playground, use body coordinates centered at (0, 0) with radius 100. Store x, y and angle in radians in `pins` for side clips or `mounts` for top items. Adjust size and seating depth in `accessoryMount`. Transform with the body so a clip stays attached when the head tilts or squashes. Keep the wardrobe icon, canvas bounds and transparent export consistent.
+In `assets/bloubs.js` and the standalone playground, use body coordinates centered at (0, 0) with radius 100. Store x, y and angle in radians in `pins` for side clips or `mounts` for top items. Adjust size and seating depth in `accessoryMount`. Use the projected pose in `wear` so pins follow the curved surface and disappear around the far side. Keep hats seated as the head turns. Check the circular base and tapered sides of Wedge at several pitch angles. Transform with the body so a clip stays attached when the head tilts or squashes. Keep the wardrobe icon, canvas bounds and transparent export consistent.
 
 Test every shape with the eyes looking up and toward the item, including the widest expressions. Check that the base touches the body, both eyes stay clear, and tips fit inside the exported PNG. Try dragging a dressed Bloub to the edges of the playground.
